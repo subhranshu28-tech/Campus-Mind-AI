@@ -2,6 +2,38 @@ import { useState } from "react";
 import { Bot, Send, Sparkles } from "lucide-react";
 import api from "../services/api";
 
+const SYSTEM_PROMPT =
+  "You are CampusMind AI, an educational campus administration assistant. " +
+  "Help with timetables, academic planning, attendance, student support and general study questions. " +
+  "Do not claim to access live campus records unless they are explicitly provided in the request.";
+
+// Used only when the API has no AI key or cannot reach its provider (some hosts
+// block datacenter egress). Requests go straight from the browser instead.
+export const FALLBACK_URL =
+  import.meta.env.VITE_AI_FALLBACK_URL || "https://text.pollinations.ai/openai";
+const FALLBACK_MODEL = import.meta.env.VITE_AI_FALLBACK_MODEL || "openai";
+
+export async function askFallback(message) {
+  const response = await fetch(FALLBACK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: FALLBACK_MODEL,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: message },
+      ],
+      temperature: 0.3,
+    }),
+    signal: AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined,
+  });
+  if (!response.ok) throw new Error(`Fallback provider returned ${response.status}`);
+  const data = await response.json();
+  const answer = data?.choices?.[0]?.message?.content;
+  if (typeof answer !== "string" || !answer.trim()) throw new Error("Empty fallback answer");
+  return answer.trim();
+}
+
 export default function AIAssistant() {
   const [messages, setMessages] = useState([{ role: "assistant", content: "Hello! I can help with academic planning, timetable concepts, campus workflows and study questions. I do not automatically access private campus records." }]);
   const [input, setInput] = useState("");
@@ -14,6 +46,18 @@ export default function AIAssistant() {
       const { data } = await api.post("/ai/chat/", { message });
       setMessages(current => [...current, { role: "assistant", content: data.answer }]);
     } catch (err) {
+      const status = err.response?.status;
+      // Only bypass the API when the server is unreachable or its provider is
+      // down; auth and validation errors must still surface to the user.
+      if (status === undefined || status >= 500) {
+        try {
+          const answer = await askFallback(message);
+          setMessages(current => [...current, { role: "assistant", content: answer }]);
+          return;
+        } catch {
+          // Fall through to the API error below.
+        }
+      }
       setError(err.response?.data?.detail || "The assistant could not respond. Please try again.");
     } finally { setBusy(false); }
   }
