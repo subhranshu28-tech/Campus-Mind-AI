@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
-const auth = vi.hoisted(() => ({ login: vi.fn() }));
+const auth = vi.hoisted(() => ({ login: vi.fn(), verifyTwoFactor: vi.fn() }));
 
 vi.mock("../context/AuthContext", () => ({ useAuth: () => auth }));
 
@@ -44,6 +44,40 @@ describe("Login", () => {
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid credentials.");
+  });
+
+  it("asks for a code when two-factor auth is required", async () => {
+    auth.login.mockResolvedValue({ two_factor_required: true, challenge: "signed-challenge" });
+    auth.verifyTwoFactor.mockResolvedValue();
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.type(screen.getByLabelText("Username"), "faculty1");
+    await user.type(screen.getByLabelText("Password"), "Demo-pass-123");
+    await user.click(screen.getByRole("button", { name: /^sign in$/i }));
+
+    expect(await screen.findByText("Verify it's you")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Authenticator code"), "123456");
+    await user.click(screen.getByRole("button", { name: /verify and sign in/i }));
+
+    expect(auth.verifyTwoFactor).toHaveBeenCalledWith("signed-challenge", "123456", "");
+  });
+
+  it("can verify with a recovery code", async () => {
+    auth.login.mockResolvedValue({ two_factor_required: true, challenge: "signed-challenge" });
+    auth.verifyTwoFactor.mockResolvedValue();
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.type(screen.getByLabelText("Username"), "faculty1");
+    await user.type(screen.getByLabelText("Password"), "Demo-pass-123");
+    await user.click(screen.getByRole("button", { name: /^sign in$/i }));
+    await screen.findByText("Verify it's you");
+    await user.click(screen.getByRole("button", { name: /use a recovery code/i }));
+    await user.type(screen.getByLabelText("Recovery code"), "ABCD12-EF34GH");
+    await user.click(screen.getByRole("button", { name: /verify and sign in/i }));
+
+    expect(auth.verifyTwoFactor).toHaveBeenCalledWith("signed-challenge", "", "ABCD12-EF34GH");
   });
 
   it("disables the button while signing in", async () => {

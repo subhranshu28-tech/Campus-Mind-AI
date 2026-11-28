@@ -46,6 +46,14 @@ class User(AbstractUser):
     college = models.ForeignKey("accounts.College", null=True, blank=True, on_delete=models.PROTECT, related_name="users")
     updated_at = models.DateTimeField(auto_now=True)
 
+    # TOTP second factor. The secret is stored server-side and never exposed
+    # after setup; recovery codes are kept as one-way hashes.
+    two_factor_enabled = models.BooleanField(default=False)
+    two_factor_secret = models.CharField(max_length=64, blank=True)
+    two_factor_last_counter = models.BigIntegerField(default=0)
+    two_factor_recovery_hashes = models.TextField(blank=True)
+    two_factor_enabled_at = models.DateTimeField(null=True, blank=True)
+
     REQUIRED_FIELDS = ["email"]
 
     def __str__(self):

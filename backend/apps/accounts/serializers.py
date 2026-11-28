@@ -40,7 +40,17 @@ class CurrentUserSerializer(serializers.ModelSerializer):
     full_name = serializers.CharField(source="get_full_name", read_only=True)
     schedule_weekdays = serializers.IntegerField(source="college.schedule_weekdays", read_only=True)
     schedule_periods = serializers.IntegerField(source="college.schedule_periods", read_only=True)
+    two_factor_recovery_count = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ("id", "username", "email", "first_name", "last_name", "full_name", "role", "is_staff", "college", "schedule_weekdays", "schedule_periods")
+        fields = (
+            "id", "username", "email", "first_name", "last_name", "full_name",
+            "role", "is_staff", "college", "schedule_weekdays", "schedule_periods",
+            "two_factor_enabled", "two_factor_recovery_count",
+        )
+
+    def get_two_factor_recovery_count(self, obj):
+        from .two_factor import recovery_count
+
+        return recovery_count(obj) if obj.two_factor_enabled else 0

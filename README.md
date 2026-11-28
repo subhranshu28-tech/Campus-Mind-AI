@@ -230,10 +230,10 @@ The timetable defaults to **Monday–Friday, eight periods per day**, and both a
 ## Testing
 
 ```bash
-# Backend — full suite (141 tests)
+# Backend — full suite (170 tests)
 python manage.py test apps
 
-# Frontend — unit/component tests (28 tests)
+# Frontend — unit/component tests (70 tests)
 cd frontend && npm test
 
 # Frontend production build + dependency audit
@@ -274,8 +274,17 @@ Before opening public registration, rehearse the tenant migration on staging and
 | `AWS_*` | Optional S3-compatible persistent media |
 | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | Optional server-side LLM assistant; without a key it uses a keyless public fallback (`AI_KEYLESS_FALLBACK=0` disables) |
 | `TIMETABLE_ASYNC_EAGER` | Run timetable generation inline instead of dispatching to Celery (also used when `REDIS_URL` is unset) |
+| `TWO_FACTOR_RATE`, `TWO_FACTOR_VERIFY_RATE` | Rate limits for 2FA enrollment and login verification |
 
-Additional protections: JWT refresh rotation with blacklisting, CSP and hardening headers, HSTS/secure cookies in production, scoped throttling, and a tamper-evident audit log. See [SECURITY.md](SECURITY.md) for the deployment checklist and vulnerability reporting.
+### Two-factor authentication
+
+Open the profile menu → **Security** to enroll an authenticator app (TOTP,
+6-digit codes, 30-second steps). Once enabled, sign-in issues a short-lived
+challenge that must be exchanged for JWTs using a current code or one of eight
+single-use recovery codes. Codes cannot be replayed, and a password change
+invalidates any pending challenge. 2FA is opt-in per user.
+
+Additional protections: JWT refresh rotation with blacklisting, optional TOTP second factor with one-time recovery codes, CSP and hardening headers, HSTS/secure cookies in production, scoped throttling, and a tamper-evident audit log. See [SECURITY.md](SECURITY.md) for the deployment checklist and vulnerability reporting.
 
 ---
 

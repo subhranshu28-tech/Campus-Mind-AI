@@ -32,10 +32,25 @@ Before exposing CampusMind AI to real institutional data:
   shared across workers instead of per-process.
 - Configure PostgreSQL with backups, persistent object storage for PDFs, and
   SMTP (or another provider) plus `PASSWORD_RESET_URL`.
+- Encourage (or require through your identity policy) admins to enable TOTP
+  two-factor authentication under **profile → Security**, and store the
+  one-time recovery codes offline.
 - Keep the audit log append-only: do not grant admin users write access to
   `AuditLog`.
 - Run `python manage.py check --deploy` and the test suite in CI.
 - Rotate any bootstrap passwords created with `create_default_admin --force`.
+
+## Two-factor authentication
+
+- Enrollment is per user: the API never returns a TOTP secret after the setup
+  response, and recovery codes are stored only as password hashes.
+- A successful password check for a 2FA user returns a signed challenge valid
+  for five minutes and bound to the user's current password hash. It yields no
+  JWTs until `/api/auth/2fa/verify/` succeeds.
+- Verification codes are accepted within one 30-second step either side and
+  cannot be reused. Recovery codes are single use. Both endpoints are rate
+  limited; share a `REDIS_URL` across workers so the limits are global.
+- 2FA is currently opt-in; there is no per-role enforcement flag.
 
 ## Known limitations
 

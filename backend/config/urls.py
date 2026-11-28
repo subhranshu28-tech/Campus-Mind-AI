@@ -17,6 +17,13 @@ from apps.accounts.token_views import CollegeAwareTokenObtainPairView, LogoutVie
 from apps.accounts.views import CurrentUserView
 from apps.accounts.registration import CollegeRegistrationView
 from apps.accounts.security_views import PasswordResetRequestView, PasswordResetConfirmView
+from apps.accounts.two_factor_views import (
+    TwoFactorDisableView,
+    TwoFactorEnableView,
+    TwoFactorRecoveryCodesView,
+    TwoFactorSetupView,
+    TwoFactorVerifyView,
+)
 from apps.operations.ai_views import CampusAIChatView
 from apps.campus.views import (
     AcademicYearViewSet,
@@ -87,6 +94,11 @@ urlpatterns = [
     path("api/auth/me/", CurrentUserView.as_view(), name="current_user"),
     path("api/auth/password-reset/", PasswordResetRequestView.as_view(), name="password_reset_request"),
     path("api/auth/password-reset/confirm/", PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
+    path("api/auth/2fa/setup/", TwoFactorSetupView.as_view(), name="two_factor_setup"),
+    path("api/auth/2fa/enable/", TwoFactorEnableView.as_view(), name="two_factor_enable"),
+    path("api/auth/2fa/disable/", TwoFactorDisableView.as_view(), name="two_factor_disable"),
+    path("api/auth/2fa/recovery-codes/", TwoFactorRecoveryCodesView.as_view(), name="two_factor_recovery_codes"),
+    path("api/auth/2fa/verify/", TwoFactorVerifyView.as_view(), name="two_factor_verify"),
     path("api/ai/chat/", CampusAIChatView.as_view(), name="campus_ai_chat"),
     path("api/dashboard/summary/", DashboardSummaryView.as_view(), name="dashboard_summary"),
     path("api/student/portal/", StudentPortalView.as_view(), name="student_portal"),

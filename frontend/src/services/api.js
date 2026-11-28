@@ -50,7 +50,7 @@ api.interceptors.response.use(
     const request = error.config;
     const refresh = sessionStorage.getItem("campus.refresh");
     const requestUrl = request?.url || "";
-    const isAuthRequest = requestUrl.includes("/auth/token/");
+    const isAuthRequest = requestUrl.includes("/auth/token/") || requestUrl.includes("/auth/2fa/");
     if (error.response?.status === 401 && request && refresh && !request._retried && !isAuthRequest) {
       request._retried = true;
       try {

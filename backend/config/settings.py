@@ -216,6 +216,8 @@ REST_FRAMEWORK = {
         "password_reset_confirm": os.getenv("PASSWORD_RESET_CONFIRM_RATE", "10/hour"),
         "college_registration": os.getenv("COLLEGE_REGISTRATION_RATE", "3/hour"),
         "ai_chat": os.getenv("AI_CHAT_RATE", "20/minute"),
+        "two_factor": os.getenv("TWO_FACTOR_RATE", "10/minute"),
+        "two_factor_verify": os.getenv("TWO_FACTOR_VERIFY_RATE", "10/minute"),
     },
 }
 SIMPLE_JWT = {

@@ -33,38 +33,60 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener("campus:session-expired", expire);
   }, []);
 
-  const value = useMemo(() => ({
-    user,
-    checking,
-    async login(username, password) {
-      const { data } = await api.post("/auth/token/", { username, password });
-      sessionStorage.setItem("campus.access", data.access);
-      sessionStorage.setItem("campus.refresh", data.refresh);
+  const value = useMemo(() => {
+    async function finishLogin(tokens) {
+      sessionStorage.setItem("campus.access", tokens.access);
+      sessionStorage.setItem("campus.refresh", tokens.refresh);
       try {
-        const profile = await api.get("/auth/me/");
-        setUser(profile.data);
+        const { data } = await api.get("/auth/me/");
+        setUser(data);
       } catch (error) {
         clearStoredSession();
         setUser(null);
         throw error;
       }
-    },
-    async logout() {
-      const refresh = sessionStorage.getItem("campus.refresh");
-      const access = sessionStorage.getItem("campus.access");
-      clearStoredSession();
-      setUser(null);
-      if (!refresh) return;
-      try {
-        // Revoke the refresh token server-side as well as clearing the tab.
-        await api.post("/auth/logout/", { refresh }, {
-          headers: access ? { Authorization: `Bearer ${access}` } : undefined,
-        });
-      } catch {
-        // Logout must always succeed locally even if the network is down.
-      }
-    },
-  }), [user, checking]);
+    }
+
+    async function refreshUser() {
+      const { data } = await api.get("/auth/me/");
+      setUser(data);
+      return data;
+    }
+
+    return {
+      user,
+      checking,
+      async login(username, password) {
+        const { data } = await api.post("/auth/token/", { username, password });
+        if (data.two_factor_required) return data;
+        await finishLogin(data);
+        return null;
+      },
+      async verifyTwoFactor(challenge, code, recoveryCode) {
+        const payload = { challenge };
+        if (recoveryCode) payload.recovery_code = recoveryCode;
+        else payload.code = code;
+        const { data } = await api.post("/auth/2fa/verify/", payload);
+        await finishLogin(data);
+      },
+      refreshUser,
+      async logout() {
+        const refresh = sessionStorage.getItem("campus.refresh");
+        const access = sessionStorage.getItem("campus.access");
+        clearStoredSession();
+        setUser(null);
+        if (!refresh) return;
+        try {
+          // Revoke the refresh token server-side as well as clearing the tab.
+          await api.post("/auth/logout/", { refresh }, {
+            headers: access ? { Authorization: `Bearer ${access}` } : undefined,
+          });
+        } catch {
+          // Logout must always succeed locally even if the network is down.
+        }
+      },
+    };
+  }, [user, checking]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

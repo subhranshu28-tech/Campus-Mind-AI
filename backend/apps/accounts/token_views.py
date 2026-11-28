@@ -9,9 +9,11 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .two_factor import issue_challenge
+
 
 class CollegeAwareTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Reject users whose college workspace has been deactivated."""
+    """Reject inactive colleges and issue a 2FA challenge instead of tokens."""
 
     def validate(self, attrs):
         data = super().validate(attrs)
@@ -20,6 +22,12 @@ class CollegeAwareTokenObtainPairSerializer(TokenObtainPairSerializer):
             raise serializers.ValidationError(
                 {"detail": "This college workspace is inactive. Contact your administrator."}
             )
+        if self.user.two_factor_enabled:
+            return {
+                "two_factor_required": True,
+                "challenge": issue_challenge(self.user),
+                "detail": "Enter the 6-digit code from your authenticator app.",
+            }
         return data
 
 
