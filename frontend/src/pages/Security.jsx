@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Check, Copy, KeyRound, ShieldCheck, ShieldOff } from "lucide-react";
+import { ArrowLeft, Check, Copy, KeyRound, ShieldCheck, ShieldOff, Smartphone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -11,8 +11,11 @@ export default function Security() {
   const [enableCode, setEnableCode] = useState("");
   const [actionCode, setActionCode] = useState("");
   const [recoveryCodes, setRecoveryCodes] = useState([]);
+  const [mobile, setMobile] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => { setMobile(user?.mobile_number || ""); }, [user?.mobile_number]);
 
   async function run(request, onSuccess) {
     setBusy(true);
@@ -21,7 +24,9 @@ export default function Security() {
       const { data } = await request();
       await onSuccess(data);
     } catch (err) {
-      setError(err.response?.data?.detail || "The request could not be completed. Please try again.");
+      const data = err.response?.data;
+      const detail = data?.detail || Object.values(data || {})[0];
+      setError(Array.isArray(detail) ? detail.join(", ") : detail || "The request could not be completed. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -47,6 +52,11 @@ export default function Security() {
     (data) => { setActionCode(""); setRecoveryCodes(data.recovery_codes); },
   );
 
+  const saveMobile = () => run(
+    () => api.patch("/auth/me/", { mobile_number: mobile }),
+    async (data) => { setMobile(data.mobile_number || ""); await refreshUser(); },
+  );
+
   const copy = (text) => navigator.clipboard?.writeText(text);
   const enabled = Boolean(user?.two_factor_enabled);
 
@@ -57,6 +67,11 @@ export default function Security() {
         <div className="mb-7"><p className="text-sm font-medium text-blue-700">Account security</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Two-factor authentication</h1><p className="mt-2 text-sm text-slate-500">Require a one-time code from your phone in addition to your password.</p></div>
 
         {error && <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+
+        <section className="panel mb-5">
+          <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700"><Smartphone size={21} /></span><div><h2 className="font-semibold">Mobile sign-in</h2><p className="mt-1 text-xs text-slate-500">Add a number to sign in with it instead of your username. Include the country code, e.g. +91 98765 43210.</p></div></div>
+          <div className="mt-4 flex flex-wrap gap-3"><input aria-label="Mobile number" inputMode="tel" autoComplete="tel" maxLength={20} value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="+91 98765 43210" className="field w-64" /><button onClick={saveMobile} disabled={busy || mobile === (user?.mobile_number || "")} className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">Save number</button>{user?.mobile_number && <button onClick={() => { setMobile(""); run(() => api.patch("/auth/me/", { mobile_number: "" }), async (data) => { setMobile(""); await refreshUser(); }); }} disabled={busy} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60">Remove</button>}</div>
+        </section>
 
         <section className="panel mb-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

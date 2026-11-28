@@ -98,7 +98,8 @@ class Command(BaseCommand):
         for index, name in enumerate(["Asha Rao", "Vikram Sen", "Meera Das", "Rohan Iyer", "Nisha Gupta", "Arjun Nair"], 1):
             first, last = name.split()
             user = User.objects.create_user(username=f"faculty{index}", email=f"faculty{index}@demo.local",
-                                            password=password, first_name=first, last_name=last, role="faculty", college=college)
+                                            password=password, first_name=first, last_name=last, role="faculty", college=college,
+                                            mobile_number=f"98765000{index:02d}")
             faculty.append(Faculty.objects.create(user=user, employee_id=f"EMP{index:03d}", department=dept, qualification="M.Tech"))
 
         for index, (code, name, lab) in enumerate([
@@ -117,10 +118,12 @@ class Command(BaseCommand):
 
         for number in range(1, 7):
             user = User.objects.create_user(username=f"student{number}", email=f"student{number}@demo.local",
-                                            password=password, first_name="Student", last_name=str(number), role="student", college=college)
+                                            password=password, first_name="Student", last_name=str(number), role="student", college=college,
+                                            mobile_number=f"98765001{number:02d}")
             Student.objects.create(user=user, student_id=f"S26{number:03d}", department=dept, semester=3,
                                    section=sections[number % 2], enrolled_on=date(2026, 7, 15))
 
         TimetableEntry.objects.bulk_create(_demo_timetable(semester))
         self.stdout.write(self.style.SUCCESS("Demo college created: 6 faculty, 6 students, 6 rooms, generated timetable."))
         self.stdout.write(f"Demo logins: faculty1..faculty6 and student1..student6 / password: {password}")
+        self.stdout.write("Demo mobile logins: 9876500001..06 (faculty) and 9876500101..06 (students)")

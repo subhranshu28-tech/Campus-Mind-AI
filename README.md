@@ -230,10 +230,10 @@ The timetable defaults to **Monday–Friday, eight periods per day**, and both a
 ## Testing
 
 ```bash
-# Backend — full suite (170 tests)
+# Backend — full suite (182 tests)
 python manage.py test apps
 
-# Frontend — unit/component tests (70 tests)
+# Frontend — unit/component tests (72 tests)
 cd frontend && npm test
 
 # Frontend production build + dependency audit
@@ -283,6 +283,16 @@ Open the profile menu → **Security** to enroll an authenticator app (TOTP,
 challenge that must be exchanged for JWTs using a current code or one of eight
 single-use recovery codes. Codes cannot be replayed, and a password change
 invalidates any pending challenge. 2FA is opt-in per user.
+
+### Mobile number sign-in
+
+Add a mobile number under profile → **Security** (or during college
+registration), then sign in with that number instead of your username. Full
+numbers (`+91 98765 43210`) and national numbers (`98765 43210`) both work;
+formatting is stripped and each number is unique across the workspace. Username
+sign-in keeps working, and 2FA still applies after a mobile-number login. Demo
+seed accounts use `9876500001`–`9876500006` for faculty and `9876500101`–`06`
+for students.
 
 Additional protections: JWT refresh rotation with blacklisting, optional TOTP second factor with one-time recovery codes, CSP and hardening headers, HSTS/secure cookies in production, scoped throttling, and a tamper-evident audit log. See [SECURITY.md](SECURITY.md) for the deployment checklist and vulnerability reporting.
 

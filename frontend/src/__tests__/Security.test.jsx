@@ -11,7 +11,7 @@ const auth = vi.hoisted(() => ({
 vi.mock("../context/AuthContext", () => ({ useAuth: () => auth }));
 
 vi.mock("../services/api", () => {
-  const api = { post: vi.fn(), get: vi.fn() };
+  const api = { post: vi.fn(), patch: vi.fn(), get: vi.fn() };
   return { default: api };
 });
 
@@ -31,6 +31,7 @@ beforeEach(() => {
   auth.user = { two_factor_enabled: false, two_factor_recovery_count: 0 };
   auth.refreshUser.mockImplementation(async () => auth.user);
   api.post.mockResolvedValue({ data: {} });
+  api.patch.mockResolvedValue({ data: {} });
 });
 
 describe("Security", () => {
@@ -75,6 +76,22 @@ describe("Security", () => {
     await user.click(screen.getByRole("button", { name: /turn off/i }));
 
     expect(api.post).toHaveBeenCalledWith("/auth/2fa/disable/", { code: "654321" });
+    expect(auth.refreshUser).toHaveBeenCalled();
+  });
+
+  it("can save a mobile number for sign-in", async () => {
+    api.patch.mockResolvedValueOnce({ data: { mobile_number: "919876543210" } });
+    auth.refreshUser.mockImplementation(async () => {
+      auth.user = { ...auth.user, mobile_number: "919876543210" };
+      return auth.user;
+    });
+    const user = userEvent.setup();
+    renderSecurity();
+
+    await user.type(screen.getByLabelText("Mobile number"), "+91 98765 43210");
+    await user.click(screen.getByRole("button", { name: /save number/i }));
+
+    expect(api.patch).toHaveBeenCalledWith("/auth/me/", { mobile_number: "+91 98765 43210" });
     expect(auth.refreshUser).toHaveBeenCalled();
   });
 

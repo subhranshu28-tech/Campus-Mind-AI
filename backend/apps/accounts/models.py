@@ -42,6 +42,7 @@ class User(AbstractUser):
         HOSTEL_WARDEN = "hostel_warden", "Hostel Warden"
 
     email = models.EmailField(unique=True)
+    mobile_number = models.CharField(max_length=20, unique=True, null=True, blank=True)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.STUDENT)
     college = models.ForeignKey("accounts.College", null=True, blank=True, on_delete=models.PROTECT, related_name="users")
     updated_at = models.DateTimeField(auto_now=True)

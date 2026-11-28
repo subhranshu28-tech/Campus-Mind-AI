@@ -9,13 +9,22 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from .mobile import find_user_by_mobile, looks_like_mobile
 from .two_factor import issue_challenge
 
 
 class CollegeAwareTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Reject inactive colleges and issue a 2FA challenge instead of tokens."""
+    """Allow mobile sign-in; reject inactive colleges and challenge for 2FA."""
 
     def validate(self, attrs):
+        # SimpleJWT authenticates against USERNAME_FIELD, so translate a
+        # mobile number to the matching username first. Unknown numbers fall
+        # through to the normal (generic) invalid-credentials error.
+        identifier = attrs.get("username", "")
+        if looks_like_mobile(identifier):
+            user = find_user_by_mobile(identifier)
+            if user:
+                attrs["username"] = user.username
         data = super().validate(attrs)
         college = getattr(self.user, "college", None)
         if college is not None and not college.is_active:

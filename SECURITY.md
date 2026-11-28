@@ -40,6 +40,17 @@ Before exposing CampusMind AI to real institutional data:
 - Run `python manage.py check --deploy` and the test suite in CI.
 - Rotate any bootstrap passwords created with `create_default_admin --force`.
 
+## Mobile number sign-in
+
+- Mobile numbers are normalised to digits, stored uniquely, and looked up by
+  full number or national number. A missing or ambiguous number falls through
+  to the same generic credential error as a wrong username/password, so the
+  login endpoint does not reveal which numbers are registered.
+- Users can add, replace, or clear their own number from **profile → Security**;
+  college registration can capture the administrator's number at creation.
+- Mobile login goes through the same throttle, inactive-college check, and 2FA
+  challenge as username login.
+
 ## Two-factor authentication
 
 - Enrollment is per user: the API never returns a TOTP secret after the setup

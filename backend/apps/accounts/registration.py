@@ -1,4 +1,3 @@
-import re
 from django.contrib.auth import password_validation
 from django.db import transaction
 from django.utils.text import slugify
@@ -8,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .mobile import mobile_number_taken, normalize_mobile
 from .models import College, User
 
 
@@ -17,6 +17,7 @@ class CollegeRegistrationSerializer(serializers.Serializer):
     admin_name = serializers.CharField(max_length=150)
     username = serializers.RegexField(r"^[A-Za-z0-9@.+_-]{3,150}$")
     email = serializers.EmailField()
+    mobile_number = serializers.CharField(max_length=20, required=False, allow_blank=True)
     password = serializers.CharField(write_only=True, min_length=10, trim_whitespace=False)
 
     def validate(self, attrs):
@@ -28,6 +29,12 @@ class CollegeRegistrationSerializer(serializers.Serializer):
             raise serializers.ValidationError({"username": "This username is already in use."})
         if User.objects.filter(email__iexact=attrs["email"]).exists():
             raise serializers.ValidationError({"email": "This email is already registered."})
+        mobile = normalize_mobile(attrs.get("mobile_number"))
+        if attrs.get("mobile_number") and not mobile:
+            raise serializers.ValidationError({"mobile_number": "Enter a valid mobile number (7-15 digits)."})
+        if mobile_number_taken(mobile):
+            raise serializers.ValidationError({"mobile_number": "This mobile number is already registered."})
+        attrs["mobile_number"] = mobile or None
         password_validation.validate_password(attrs["password"])
         return attrs
 
@@ -44,7 +51,7 @@ class CollegeRegistrationSerializer(serializers.Serializer):
             username=validated_data["username"], email=validated_data["email"],
             password=validated_data["password"], first_name=name[0],
             last_name=name[1] if len(name) > 1 else "", role=User.Role.COLLEGE_ADMIN,
-            college=college,
+            college=college, mobile_number=validated_data.get("mobile_number"),
         )
         return college, user
 
@@ -62,5 +69,5 @@ class CollegeRegistrationView(APIView):
         return Response({
             "detail": "College workspace created. Sign in with the college administrator account.",
             "college": {"id": college.id, "name": college.name, "code": college.code, "slug": college.slug},
-            "user": {"id": user.id, "username": user.username, "email": user.email, "role": user.role},
+            "user": {"id": user.id, "username": user.username, "email": user.email, "mobile_number": user.mobile_number, "role": user.role},
         }, status=status.HTTP_201_CREATED)

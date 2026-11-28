@@ -27,11 +27,23 @@ describe("Login", () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(screen.getByLabelText("Username"), "faculty1");
+    await user.type(screen.getByLabelText("Mobile number or username"), "faculty1");
     await user.type(screen.getByLabelText("Password"), "Demo-pass-123");
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
 
     expect(auth.login).toHaveBeenCalledWith("faculty1", "Demo-pass-123");
+  });
+
+  it("submits a registered mobile number as the identifier", async () => {
+    auth.login.mockResolvedValue();
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.type(screen.getByLabelText("Mobile number or username"), "+91 98765 43210");
+    await user.type(screen.getByLabelText("Password"), "Demo-pass-123");
+    await user.click(screen.getByRole("button", { name: /^sign in$/i }));
+
+    expect(auth.login).toHaveBeenCalledWith("+91 98765 43210", "Demo-pass-123");
   });
 
   it("shows the server error when sign-in fails", async () => {
@@ -39,7 +51,7 @@ describe("Login", () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(screen.getByLabelText("Username"), "faculty1");
+    await user.type(screen.getByLabelText("Mobile number or username"), "faculty1");
     await user.type(screen.getByLabelText("Password"), "wrong");
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
 
@@ -52,7 +64,7 @@ describe("Login", () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(screen.getByLabelText("Username"), "faculty1");
+    await user.type(screen.getByLabelText("Mobile number or username"), "faculty1");
     await user.type(screen.getByLabelText("Password"), "Demo-pass-123");
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
 
@@ -69,7 +81,7 @@ describe("Login", () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(screen.getByLabelText("Username"), "faculty1");
+    await user.type(screen.getByLabelText("Mobile number or username"), "faculty1");
     await user.type(screen.getByLabelText("Password"), "Demo-pass-123");
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
     await screen.findByText("Verify it's you");
@@ -86,7 +98,7 @@ describe("Login", () => {
     const user = userEvent.setup();
     renderLogin();
 
-    await user.type(screen.getByLabelText("Username"), "faculty1");
+    await user.type(screen.getByLabelText("Mobile number or username"), "faculty1");
     await user.type(screen.getByLabelText("Password"), "Demo-pass-123");
     await user.click(screen.getByRole("button", { name: /^sign in$/i }));
 

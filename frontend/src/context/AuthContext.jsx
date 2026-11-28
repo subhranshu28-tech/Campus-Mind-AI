@@ -56,8 +56,8 @@ export function AuthProvider({ children }) {
     return {
       user,
       checking,
-      async login(username, password) {
-        const { data } = await api.post("/auth/token/", { username, password });
+      async login(identifier, password) {
+        const { data } = await api.post("/auth/token/", { username: identifier, password });
         if (data.two_factor_required) return data;
         await finishLogin(data);
         return null;
