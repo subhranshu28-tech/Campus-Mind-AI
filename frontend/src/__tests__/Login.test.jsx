@@ -34,6 +34,13 @@ describe("Login", () => {
     expect(auth.login).toHaveBeenCalledWith("faculty1", "Demo-pass-123");
   });
 
+  it("does not show the mobile-number helper text", () => {
+    renderLogin();
+
+    expect(screen.queryByText(/use your registered mobile number/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\+91 98765 43210/)).not.toBeInTheDocument();
+  });
+
   it("submits a registered mobile number as the identifier", async () => {
     auth.login.mockResolvedValue();
     const user = userEvent.setup();

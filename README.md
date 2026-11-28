@@ -233,7 +233,7 @@ The timetable defaults to **Monday–Friday, eight periods per day**, and both a
 # Backend — full suite (182 tests)
 python manage.py test apps
 
-# Frontend — unit/component tests (72 tests)
+# Frontend — unit/component tests (73 tests)
 cd frontend && npm test
 
 # Frontend production build + dependency audit

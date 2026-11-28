@@ -77,8 +77,7 @@ export default function Login() {
           ) : (
             <>
               <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="identifier">Mobile number or username</label>
-              <input id="identifier" autoComplete="username" required value={identifier} onChange={(e) => setIdentifier(e.target.value)} className="field mb-1" placeholder="+91 98765 43210 or username" />
-              <p className="mb-5 text-xs text-slate-500">Use your registered mobile number (with country code) or your username.</p>
+              <input id="identifier" autoComplete="username" required value={identifier} onChange={(e) => setIdentifier(e.target.value)} className="field mb-5" placeholder="Enter mobile number or username" />
               <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="password">Password</label>
               <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="field mb-5" placeholder="Enter your password" />
               <div className="mb-4 text-right"><Link to="/password-reset" className="text-sm font-medium text-blue-600 hover:underline">Forgot password?</Link></div>
