@@ -23,6 +23,8 @@ CampusMind AI replaces scattered spreadsheets and manual coordination with a sin
 | API docs (Swagger) | <https://smart-campus-erp-api.onrender.com/api/docs/> |
 | Health check | <https://smart-campus-erp-api.onrender.com/healthz/> |
 
+Sign in with your username or registered mobile number; if 2FA is enabled, enter the authenticator code (or a recovery code) after your password. Setup lives in **profile → Security**.
+
 The demo runs on free plans. The API sleeps after about 15 minutes of inactivity, so the first request after idle can take 30–60 seconds. Free PostgreSQL instances are temporary — use a paid, persistent database for real data.
 
 ---
@@ -76,12 +78,14 @@ The demo runs on free plans. The API sleeps after about 15 minutes of inactivity
 - Dashboard metrics backed by real database counts.
 - Room utilisation, demand heatmap, idle slots, and rule-based insights.
 - In-app notifications and a notification bell.
-- Optional OpenAI-compatible AI assistant (server-side key only).
+- Optional AI assistant using a configured OpenAI-compatible key, a keyless public fallback, or a browser fallback when server egress is blocked.
 - Swagger / ReDoc API documentation.
 
 ### 🔐 Security & tenancy
 - Secure-by-default production settings (`DEBUG=False`).
 - JWT authentication with refresh-token rotation and logout blacklisting.
+- Optional TOTP second factor with single-use recovery codes.
+- Mobile-number sign-in alongside username login.
 - College-aware login and role checks.
 - Tenant-scoped querysets and write validation.
 - Tamper-evident audit-log hash chain.
@@ -111,7 +115,7 @@ flowchart LR
 | Background jobs | Celery (Redis broker; inline fallback) |
 | Database | PostgreSQL (SQLite for local development) |
 | Cache / throttling | Redis (optional; in-memory fallback) |
-| Frontend | React 18, Vite, Tailwind CSS, React Router, Recharts, Lucide |
+| Frontend | React 18, Vite, Tailwind CSS, React Router, Recharts, Lucide, qrcode.react |
 | Testing | Django `TestCase`, Vitest, React Testing Library |
 | Delivery | Docker Compose, Render Blueprint, nginx, GitHub Actions |
 
@@ -176,10 +180,16 @@ Interactive docs are available at **`/api/docs/`** (Swagger) and **`/api/redoc/`
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /api/auth/register-college/` | Create a college tenant and its first admin |
-| `POST /api/auth/token/` | JWT login (college-aware) |
+| `POST /api/auth/token/` | JWT login by username or mobile number (college-aware; returns a 2FA challenge when enabled) |
+| `POST /api/auth/2fa/setup/` | Generate a pending TOTP secret and QR URL |
+| `POST /api/auth/2fa/enable/` | Confirm a code and receive one-time recovery codes |
+| `POST /api/auth/2fa/verify/` | Exchange a login challenge plus code/recovery code for JWTs |
+| `POST /api/auth/2fa/disable/` | Turn off 2FA with a current code or recovery code |
+| `POST /api/auth/2fa/recovery-codes/` | Regenerate single-use recovery codes |
 | `POST /api/auth/token/refresh/` | Rotate access/refresh tokens |
 | `POST /api/auth/logout/` | Revoke the refresh token server-side |
 | `GET /api/auth/me/` | Current profile and role |
+| `PATCH /api/auth/me/` | Add, change, or clear the account's mobile number |
 | `GET /healthz/` | Liveness / database readiness probe |
 
 ### Scheduling & operations
@@ -241,7 +251,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Backend coverage includes authentication and token revocation, tenant isolation, audit-chain verification, academic and attendance workflows, OR-Tools scheduling, asynchronous job lifecycle, substitutions, exam planning, analytics/export, notices, every ERP module (assignments, fees, library, hostel, transport, placements) including cross-tenant write rejection and student row scoping, duplicate college-scoped record validation (`400` instead of an integrity error), and student self-service for assignment submissions and job applications. Frontend tests cover the API auth/refresh interceptors, login, the notification bell, module CRUD flows, pagination, the error boundary, and the student self-service portal.
+Backend coverage includes authentication, mobile login, TOTP enrollment/verification/recovery, token revocation, tenant isolation, audit-chain verification, academic and attendance workflows, OR-Tools scheduling, asynchronous job lifecycle, substitutions, exam planning, analytics/export, notices, every ERP module (assignments, fees, library, hostel, transport, placements) including cross-tenant write rejection and student row scoping, duplicate college-scoped record validation (`400` instead of an integrity error), and student self-service for assignment submissions and job applications. Frontend tests cover the API auth/refresh interceptors, two-step login with 2FA, the Security page, the notification bell, module CRUD flows, pagination, the error boundary, and the student self-service portal.
 
 CI runs on every push and pull request: critical lint, `check --deploy`, migration drift, the full backend suite with coverage, frontend tests, a production build, and `npm audit`.
 
