@@ -45,3 +45,7 @@ Before exposing CampusMind AI to real institutional data:
 - The free Render plan uses an expiring database and ephemeral disk.
 - The OR-Tools solver is CPU- and memory-heavy; run it on a worker or a
   properly sized service, not a short-lived serverless function.
+- When `AI_API_KEY` is unset, AI chat prompts are sent to a keyless public
+  endpoint (`AI_FALLBACK_URL`). Messages are not private in that mode; set a
+  key, point `AI_BASE_URL` at your own provider, or disable the fallback with
+  `AI_KEYLESS_FALLBACK=0` before handling confidential data.

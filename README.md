@@ -272,7 +272,7 @@ Before opening public registration, rehearse the tenant migration on staging and
 | `REDIS_URL` | Shared cache and throttle counters across workers |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL`, `PASSWORD_RESET_URL` | Password reset and notice email |
 | `AWS_*` | Optional S3-compatible persistent media |
-| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | Optional server-side LLM assistant |
+| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | Optional server-side LLM assistant; without a key it uses a keyless public fallback (`AI_KEYLESS_FALLBACK=0` disables) |
 | `TIMETABLE_ASYNC_EAGER` | Run timetable generation inline instead of dispatching to Celery (also used when `REDIS_URL` is unset) |
 
 Additional protections: JWT refresh rotation with blacklisting, CSP and hardening headers, HSTS/secure cookies in production, scoped throttling, and a tamper-evident audit log. See [SECURITY.md](SECURITY.md) for the deployment checklist and vulnerability reporting.
