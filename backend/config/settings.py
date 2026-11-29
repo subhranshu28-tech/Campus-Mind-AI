@@ -249,16 +249,26 @@ def https_origin(host):
     return f"https://{host}"
 
 
+# Known deployed frontends stay allowed even when a platform env var is
+# missing or stale, so a renamed/free Vercel domain keeps working.
+KNOWN_FRONTEND_ORIGINS = (
+    "https://campusmind-app.vercel.app",
+    "https://frontend-roan-beta-41.vercel.app",
+    "https://smart-campus-erp-frontend.onrender.com",
+)
+
 CORS_ALLOWED_ORIGINS = configured_origins("CORS_ALLOWED_ORIGINS")
-if DEBUG and "http://localhost:5173" not in CORS_ALLOWED_ORIGINS:
-    CORS_ALLOWED_ORIGINS.append("http://localhost:5173")
+for origin in (*KNOWN_FRONTEND_ORIGINS, "http://localhost:5173" if DEBUG else None):
+    if origin and origin not in CORS_ALLOWED_ORIGINS:
+        CORS_ALLOWED_ORIGINS.append(origin)
 frontend_origin = https_origin(os.getenv("PUBLIC_FRONTEND_HOST", ""))
 if frontend_origin and frontend_origin not in CORS_ALLOWED_ORIGINS:
     CORS_ALLOWED_ORIGINS.append(frontend_origin)
 
 CSRF_TRUSTED_ORIGINS = configured_origins("CSRF_TRUSTED_ORIGINS")
-if frontend_origin and frontend_origin not in CSRF_TRUSTED_ORIGINS:
-    CSRF_TRUSTED_ORIGINS.append(frontend_origin)
+for origin in (*KNOWN_FRONTEND_ORIGINS, frontend_origin):
+    if origin and origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origin)
 
 _default_email_backend = (
     "django.core.mail.backends.console.EmailBackend"

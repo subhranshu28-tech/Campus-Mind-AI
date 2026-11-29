@@ -17,7 +17,8 @@ CampusMind AI replaces scattered spreadsheets and manual coordination with a sin
 
 | Target | URL |
 | --- | --- |
-| Web app (Vercel) | <https://frontend-roan-beta-41.vercel.app> |
+| Web app (Vercel, branded free URL) | <https://campusmind-app.vercel.app> |
+| Web app (Vercel, previous URL) | <https://frontend-roan-beta-41.vercel.app> |
 | Web app (Render) | <https://smart-campus-erp-frontend.onrender.com> |
 | API | <https://smart-campus-erp-api.onrender.com> |
 | API docs (Swagger) | <https://smart-campus-erp-api.onrender.com/api/docs/> |
@@ -312,7 +313,7 @@ Additional protections: JWT refresh rotation with blacklisting, optional TOTP se
 
 - **Docker Compose** — PostgreSQL, Redis, Django, Celery worker, nginx/React.
 - **Render Blueprint** (`render.yaml`) — React static site, Django API, and PostgreSQL.
-- **Vercel** — builds and serves the React SPA; set `VITE_API_HOST` to the API hostname.
+- **Vercel** — builds and serves the React SPA at `campusmind-app.vercel.app`; set `VITE_API_HOST` to the API hostname. Known frontend origins are allowed by CORS by default.
 - **Vercel + Render split** — the deployed topology: React on Vercel, Django API and PostgreSQL on Render, with a Celery worker when Redis is available.
 
 > The Render + Vercel split is **deployed and verified**: health, JWT auth, academic graph, timetable generation and export, analytics, ERP modules, and student self-service all passed a live smoke test. Keep `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `PUBLIC_FRONTEND_HOST` in sync with every frontend host. Free plans can sleep, expire, and lose ephemeral files; use paid/persistent services for real data.
