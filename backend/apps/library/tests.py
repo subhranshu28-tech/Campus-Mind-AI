@@ -1,3 +1,7 @@
+from datetime import timedelta
+
+from django.utils import timezone
+
 from apps.accounts.testing import ERPAPITestCase
 
 from .models import Book, BookIssue
@@ -49,7 +53,11 @@ class BookIssueApiTests(ERPAPITestCase):
         )
 
     def issue(self, book, student):
-        return BookIssue.objects.create(book=book, student=student, due_on="2026-12-15")
+        return BookIssue.objects.create(
+            book=book,
+            student=student,
+            due_on=timezone.localdate() + timedelta(days=14),
+        )
 
     def test_create_rejects_book_from_another_college(self):
         response = self.client.post(
@@ -137,7 +145,7 @@ class BookIssueApiTests(ERPAPITestCase):
 
         response = self.client.patch(
             f"/api/book-issues/{issue.id}/",
-            {"status": "returned", "returned_on": "2026-12-10"},
+            {"status": "returned", "returned_on": issue.issued_on.isoformat()},
             format="json",
         )
 
