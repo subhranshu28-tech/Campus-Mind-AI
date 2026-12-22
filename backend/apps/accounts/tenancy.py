@@ -36,6 +36,7 @@ TENANT_LOOKUPS = {
     "Company": "college_id",
     "JobPosting": "company__college_id",
     "PlacementApplication": "job__company__college_id",
+    "RecordedLecture": "college_id",
 }
 
 
@@ -61,6 +62,7 @@ DEPARTMENT_LOOKUPS = {
     "Substitution": "section__semester__course__department_id",
     "Assignment": "section__semester__course__department_id",
     "Submission": "assignment__section__semester__course__department_id",
+    "RecordedLecture": "subject__course__department_id",
 }
 
 

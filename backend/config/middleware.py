@@ -12,8 +12,9 @@ class ContentSecurityPolicyMiddleware:
         response = self.get_response(request)
         if not settings.DEBUG:
             response["Content-Security-Policy"] = (
-                "default-src 'self'; frame-ancestors 'none'; base-uri 'self'; "
-                "form-action 'self'"
+                "default-src 'self'; frame-src 'self' https://www.youtube.com "
+                "https://www.youtube-nocookie.com; frame-ancestors 'none'; "
+                "base-uri 'self'; form-action 'self'"
             )
             response["X-Content-Type-Options"] = "nosniff"
             response["Referrer-Policy"] = "strict-origin-when-cross-origin"

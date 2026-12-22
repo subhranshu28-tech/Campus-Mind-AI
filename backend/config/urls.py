@@ -113,6 +113,7 @@ urlpatterns = [
     path("api/", include("apps.hostel.urls")),
     path("api/", include("apps.transport.urls")),
     path("api/", include("apps.placements.urls")),
+    path("api/", include("apps.lectures.urls")),
     path("api/", include(router.urls)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),

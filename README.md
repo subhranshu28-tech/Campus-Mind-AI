@@ -64,6 +64,7 @@ The demo runs on free plans. The API sleeps after about 15 minutes of inactivity
 - Daily attendance with duplicate prevention and corrections.
 - Teaching assignments and workload tracking.
 - Subject notes and previous-year question papers (PDF, assignment-scoped).
+- Recorded lectures — teachers add unlisted YouTube recordings by class and section; students watch them in an embedded player with search and subject filters.
 - Exam schedules with automatic invigilation planning.
 - Faculty leave requests, approvals, and conflict-free substitute assignment.
 

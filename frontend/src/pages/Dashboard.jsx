@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Activity, Bell, BookOpen, Building2, CalendarDays, ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Shield, Users, X, Sparkles, ClipboardList, Moon, Sun, FileText } from "lucide-react";
+import { Activity, Bell, BookOpen, Building2, CalendarDays, ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, PlayCircle, Search, Shield, Users, X, Sparkles, ClipboardList, Moon, Sun, FileText } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
@@ -8,6 +8,7 @@ import ModuleManager from "./ModuleManager";
 import TimetableManager from "./TimetableManager";
 import StudentPortal from "./StudentPortal";
 import SubjectNotes from "./SubjectNotes";
+import RecordedLectures from "./RecordedLectures";
 import OperationsCenter from "./OperationsCenter";
 import NotificationBell from "./NotificationBell";
 
@@ -29,6 +30,7 @@ const navigation = [
   { label: "AI smart timetable", icon: Sparkles, module: "timetable" },
   { label: "Operations center", icon: Activity, module: "operations" },
   { label: "Subject notes", icon: FileText, module: "subject-notes" },
+  { label: "Recorded lectures", icon: PlayCircle, module: "recorded-lectures" },
   { label: "Previous question papers", icon: ClipboardList, module: "question-papers" },
   { label: "Notices", icon: Bell, module: "notices" },
   { label: "Events", icon: CalendarDays, module: "events" },
@@ -52,6 +54,7 @@ const navigation = [
 const studentNavigation = [
   { label: "My dashboard", icon: LayoutDashboard, module: "overview" },
   { label: "Subject notes", icon: FileText, module: "subject-notes" },
+  { label: "Recorded lectures", icon: PlayCircle, module: "recorded-lectures" },
   { label: "Previous question papers", icon: ClipboardList, module: "question-papers" },
   { label: "Notices", icon: Bell, module: "notices" },
   { label: "Events", icon: CalendarDays, module: "events" },
@@ -130,7 +133,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 sm:gap-3"><button aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} title={`Switch to ${theme === "light" ? "dark" : "light"} mode`} onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} className="rounded-xl border border-slate-200/70 bg-white/40 p-2 text-slate-600 transition hover:bg-white/75 hover:text-blue-700"><span className="block transition-transform duration-300 hover:rotate-12">{theme === "light" ? <Moon size={17} /> : <Sun size={17} />}</span></button><NotificationBell /><div className="relative"><button onClick={() => setProfileOpen(!profileOpen)} className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-slate-100/70"><span className="grid h-8 w-8 place-items-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700">{initials}</span><span className="hidden max-w-32 truncate text-sm font-medium sm:block">{displayName}</span><ChevronDown size={14} className="hidden text-slate-400 sm:block" /></button>{profileOpen && <div className="absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"><p className="truncate px-2 py-2 text-xs text-slate-500">{user?.email}</p><button onClick={() => { setProfileOpen(false); navigate("/security"); }} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"><Shield size={15} />Security {user?.two_factor_enabled ? "· on" : ""}</button><button onClick={logout} className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"><LogOut size={15} />Sign out</button></div>}</div></div>
         </header>
         <main className="relative mx-auto max-w-[1500px] p-4 pt-7 sm:p-7 sm:pt-9">
-          {activeModule === "subject-notes" || activeModule === "question-papers" ? <SubjectNotes kind={activeModule === "question-papers" ? "papers" : "notes"} user={user} canUpload={!isStudent && (user?.role === "faculty" || canManage)} /> : isStudent ? <StudentPortal /> : activeModule === "operations" ? <OperationsCenter canManage={canManage} /> : activeModule === "timetable" ? <TimetableManager canManage={canManage} /> : activeModule !== "overview" ? <ModuleManager key={activeModule} moduleKey={activeModule} canManage={canManage} /> : <>
+          {activeModule === "subject-notes" || activeModule === "question-papers" ? <SubjectNotes kind={activeModule === "question-papers" ? "papers" : "notes"} user={user} canUpload={!isStudent && (user?.role === "faculty" || canManage)} /> : activeModule === "recorded-lectures" ? <RecordedLectures user={user} canManage={!isStudent && (user?.role === "faculty" || canManage)} /> : isStudent ? <StudentPortal /> : activeModule === "operations" ? <OperationsCenter canManage={canManage} /> : activeModule === "timetable" ? <TimetableManager canManage={canManage} /> : activeModule !== "overview" ? <ModuleManager key={activeModule} moduleKey={activeModule} canManage={canManage} /> : <>
           <div className="content-enter mb-7 flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-medium text-blue-700">Campus operations</p><h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[28px]">Good to see you, {displayName.split(" ")[0]}</h1><p className="mt-1 text-sm text-slate-500">Here’s your campus at a glance.</p></div><div className="glass-badge flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-600"><CalendarDays size={15} className="text-blue-600" />Live overview</div></div>
           {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

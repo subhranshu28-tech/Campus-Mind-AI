@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "apps.hostel",
     "apps.transport",
     "apps.placements",
+    "apps.lectures",
 ]
 if os.getenv("AWS_STORAGE_BUCKET_NAME"):
     INSTALLED_APPS.append("storages")
