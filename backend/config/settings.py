@@ -1,6 +1,7 @@
 import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
@@ -93,11 +94,29 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 if os.getenv("DATABASE_URL"):
-    DATABASES = {
-        "default": dj_database_url.config(
-            conn_max_age=600,
-        )
-    }
+    database_url = os.getenv("DATABASE_URL", "")
+    parsed_db = urlparse(database_url)
+    db_host = (parsed_db.hostname or "").lower()
+    db_query = parse_qs(parsed_db.query)
+    is_supabase_host = db_host.endswith(".supabase.co") or db_host.endswith(".pooler.supabase.com")
+    is_supabase_txn_pooler = db_host.endswith(".pooler.supabase.com") and parsed_db.port == 6543
+    explicit_sslmode = (db_query.get("sslmode") or [""])[0].lower()
+    ssl_require = env_bool(
+        "DATABASE_SSL_REQUIRE",
+        is_supabase_host and explicit_sslmode != "disable",
+    )
+    conn_max_age = 0 if is_supabase_txn_pooler else int(os.getenv("DATABASE_CONN_MAX_AGE", "600"))
+    db_config = dj_database_url.config(
+        conn_max_age=conn_max_age,
+        conn_health_checks=conn_max_age > 0,
+        ssl_require=ssl_require,
+    )
+    if is_supabase_txn_pooler:
+        db_config["DISABLE_SERVER_SIDE_CURSORS"] = True
+        db_options = dict(db_config.get("OPTIONS") or {})
+        db_options["prepare_threshold"] = None
+        db_config["OPTIONS"] = db_options
+    DATABASES = {"default": db_config}
 elif os.getenv("POSTGRES_HOST"):
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql",
@@ -252,6 +271,7 @@ def https_origin(host):
 # Known deployed frontends stay allowed even when a platform env var is
 # missing or stale, so a renamed/free Vercel domain keeps working.
 KNOWN_FRONTEND_ORIGINS = (
+    "https://subhranshu28-tech.github.io",
     "https://campusmind-app.vercel.app",
     "https://frontend-roan-beta-41.vercel.app",
     "https://smart-campus-erp-frontend.onrender.com",
@@ -283,3 +303,9 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "CampusMind AI <no-reply@example.com>")
 PASSWORD_RESET_URL = os.getenv("PASSWORD_RESET_URL", "")
+
+# Optional Supabase integration (Auth JWKS, REST, or Postgres via DATABASE_URL)
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
+SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+SUPABASE_JWKS_URL = os.getenv("SUPABASE_JWKS_URL", "")
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "")

@@ -86,7 +86,7 @@ export default function Login() {
           {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</p>}
           <button disabled={busy} className="glass-button flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">{busy ? "Signing in…" : challenge ? "Verify and sign in" : "Sign in"}{!busy && <ArrowRight size={16} />}</button>
           {challenge && <button type="button" onClick={cancelChallenge} className="mt-4 flex w-full items-center justify-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-700"><ArrowLeft size={15} />Back to sign in</button>}
-          <p className="mt-6 text-center text-xs leading-5 text-slate-400">Access is managed by your campus administrator. Contact them if you need help signing in.</p>{!challenge && <p className="mt-4 text-center text-sm text-slate-500">Register a new college? <Link to="/register-college" className="font-semibold text-blue-600 hover:underline">Create a workspace</Link></p>}
+          <p className="mt-6 text-center text-xs leading-5 text-slate-400">Access is managed by your campus administrator. Contact them if you need help signing in.</p>{!challenge && <><p className="mt-4 text-center text-sm text-slate-500">Register a new college? <Link to="/register-college" className="font-semibold text-blue-600 hover:underline">Create a workspace</Link></p><p className="mt-2 text-center text-sm text-slate-500">Have a Supabase account? <Link to="/supabase-login" className="font-semibold text-blue-600 hover:underline">Sign in with Supabase</Link></p></>}
         </form>
       </section>
     </main>

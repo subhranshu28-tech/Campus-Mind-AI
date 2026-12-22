@@ -67,3 +67,7 @@ services:
           type: web
           name: smart-campus-erp-api
           property: host
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
