@@ -64,7 +64,7 @@ The demo runs on free plans. The API sleeps after about 15 minutes of inactivity
 - Daily attendance with duplicate prevention and corrections.
 - Teaching assignments and workload tracking.
 - Subject notes and previous-year question papers (PDF, assignment-scoped).
-- Recorded lectures — teachers add unlisted YouTube recordings by class and section; students watch them in an embedded player with search and subject filters.
+- Recorded lectures — teachers add unlisted YouTube recordings by class and section; students only see lectures for their own class and section and watch them in an embedded player with search and subject filters; teachers manage their own lectures while admins/HODs manage all in scope.
 - Exam schedules with automatic invigilation planning.
 - Faculty leave requests, approvals, and conflict-free substitute assignment.
 
@@ -210,7 +210,7 @@ Interactive docs are available at **`/api/docs/`** (Swagger) and **`/api/redoc/`
 | `/api/notifications/`, `/api/audit-logs/` | Coordination and audit trail |
 
 ### Campus records
-`/api/departments/`, `/api/students/`, `/api/faculty/`, `/api/academic-years/`, `/api/courses/`, `/api/semesters/`, `/api/sections/`, `/api/subjects/`, `/api/attendance/`, `/api/classrooms/`, `/api/teaching-assignments/`, `/api/faculty-availability/`, `/api/exam-schedules/`, `/api/subject-notes/`, `/api/question-papers/`.
+`/api/departments/`, `/api/students/`, `/api/faculty/`, `/api/academic-years/`, `/api/courses/`, `/api/semesters/`, `/api/sections/`, `/api/subjects/`, `/api/attendance/`, `/api/classrooms/`, `/api/teaching-assignments/`, `/api/faculty-availability/`, `/api/exam-schedules/`, `/api/subject-notes/`, `/api/question-papers/`, `/api/recorded-lectures/` (plus `/api/recorded-lectures/subjects/` for scoped subject filter options).
 
 ### ERP modules
 | Module | Endpoints |
@@ -224,6 +224,20 @@ Interactive docs are available at **`/api/docs/`** (Swagger) and **`/api/redoc/`
 | Placements | `/api/companies/`, `/api/job-postings/`, `/api/placement-applications/` |
 
 All list endpoints support pagination, search, ordering, and filters. Campus administrators can manage every record in their college; HODs can manage records in their own department; faculty can read; students are limited to their own portal and assigned resources. Duplicate college-scoped names and codes (departments, academic years, classrooms, and ERP records) are rejected with a `400` and a field-level message.
+
+---
+
+## Recorded lectures
+
+The **Recorded lectures** workspace lets teachers share YouTube-hosted lecture recordings with a specific class and section.
+
+- **Teacher/admin workflow:** open **Recorded lectures → Add lecture** and enter the title, optional description, subject, class (semester), section, and a YouTube URL.
+- **Supported links:** standard `youtube.com/watch?v=…` links, `youtu.be/…`, Shorts, Live, `/embed/…`, and `youtube-nocookie.com` links. Only the parsed 11-character video ID is stored, so the raw URL is never returned or displayed as text.
+- **Student experience:** the lecture plays inside the CampusMind AI page through a `youtube-nocookie.com` embed. There is no share or copy-link button and no visible URL. Students only see lectures assigned to their own section/class and college, with search and subject filters.
+- **Permissions:** faculty can create lectures for subjects and sections they are assigned to and manage the lectures they created; admins and HODs can manage lectures in their scope. Students have read-only access to their own section's lectures.
+- **Validation:** the subject and section must belong to the selected class and the caller's college, and malformed or non-YouTube URLs are rejected.
+
+The backend endpoints are `/api/recorded-lectures/` (list/create/update/delete, with `search` and `subject` filters) and `/api/recorded-lectures/subjects/` (subject filter options scoped to the caller).
 
 ---
 
@@ -243,10 +257,10 @@ The timetable defaults to **Monday–Friday, eight periods per day**, and both a
 ## Testing
 
 ```bash
-# Backend — full suite (175 tests)
+# Backend — full suite (191 tests)
 python manage.py test apps
 
-# Frontend — unit/component tests (83 tests)
+# Frontend — unit/component tests (87 tests)
 cd frontend && npm test
 
 # Frontend production build + dependency audit
@@ -254,7 +268,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Backend coverage includes authentication, mobile login, TOTP enrollment/verification/recovery, token revocation, tenant isolation, audit-chain verification, academic and attendance workflows, OR-Tools scheduling, asynchronous job lifecycle, substitutions, exam planning, analytics/export, notices, every ERP module (assignments, fees, library, hostel, transport, placements) including cross-tenant write rejection and student row scoping, duplicate college-scoped record validation (`400` instead of an integrity error), and student self-service for assignment submissions and job applications. Frontend tests cover the API auth/refresh interceptors, two-step login with 2FA, the Security page, Supabase client/auth/protected routes (including subpath redirect URLs), the notification bell, module CRUD flows, pagination, the error boundary, and the student self-service portal.
+Backend coverage includes authentication, mobile login, TOTP enrollment/verification/recovery, token revocation, tenant isolation, audit-chain verification, academic and attendance workflows, OR-Tools scheduling, asynchronous job lifecycle, substitutions, exam planning, analytics/export, notices, every ERP module (assignments, fees, library, hostel, transport, placements, recorded lectures) including cross-tenant write rejection and student row scoping, duplicate college-scoped record validation (`400` instead of an integrity error), and student self-service for assignment submissions and job applications. Frontend tests cover the API auth/refresh interceptors, two-step login with 2FA, the Security page, Supabase client/auth/protected routes (including subpath redirect URLs), the notification bell, module CRUD flows, pagination, the error boundary, recorded lecture playback/management/filtering, and the student self-service portal.
 
 CI runs on every push and pull request: critical lint, `check --deploy`, migration drift, the full backend suite with coverage, frontend tests, a production build, and `npm audit`.
 
@@ -326,7 +340,7 @@ Additional protections: JWT refresh rotation with blacklisting, optional TOTP se
 
 - **GitHub Pages (live frontend)** — `.github/workflows/pages.yml` builds `frontend/` on pushes to `main` (or manual dispatch) with `VITE_BASE_PATH=/<repo>/`, copies `dist/index.html` to `dist/404.html` for SPA routing, and deploys to `https://subhranshu28-tech.github.io/Campus-Mind-AI/`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (and optionally `VITE_API_URL`) as GitHub Actions **Variables**. `https://subhranshu28-tech.github.io` is allow-listed in Django CORS/CSRF settings by default.
 - **Render Blueprint** (`render.yaml`) — Django API, PostgreSQL, and optional React static site (includes `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` placeholders).
-- **Docker Compose** — PostgreSQL, Redis, Django, Celery worker, nginx/React (nginx CSP `connect-src` allows `https://*.supabase.co` and `wss://*.supabase.co`).
+- **Docker Compose** — PostgreSQL, Redis, Django, Celery worker, nginx/React (nginx CSP `connect-src` allows `https://*.supabase.co` and `wss://*.supabase.co`, and `frame-src` allows YouTube embeds from `https://www.youtube.com` and `https://www.youtube-nocookie.com`).
 - **Vercel (previous)** — `vercel.json` remains in the repo for optional Vercel builds.
 
 > Keep `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `PUBLIC_FRONTEND_HOST`, and Supabase Auth **Redirect URLs** in sync with every frontend host. Free plans can sleep, expire, and lose ephemeral files; use paid/persistent services for real data.
