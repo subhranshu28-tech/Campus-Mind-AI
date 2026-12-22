@@ -17,9 +17,10 @@ CampusMind AI replaces scattered spreadsheets and manual coordination with a sin
 
 | Target | URL |
 | --- | --- |
-| Web app (Vercel, branded free URL) | <https://campusmind-app.vercel.app> |
-| Web app (Vercel, previous URL) | <https://frontend-roan-beta-41.vercel.app> |
+| Web app (GitHub Pages, live) | <https://subhranshu28-tech.github.io/Campus-Mind-AI/> |
+| Supabase Auth sign-in | <https://subhranshu28-tech.github.io/Campus-Mind-AI/supabase-login> |
 | Web app (Render) | <https://smart-campus-erp-frontend.onrender.com> |
+| Web app (Vercel, previous) | <https://campusmind-app.vercel.app> |
 | API | <https://smart-campus-erp-api.onrender.com> |
 | API docs (Swagger) | <https://smart-campus-erp-api.onrender.com/api/docs/> |
 | Health check | <https://smart-campus-erp-api.onrender.com/healthz/> |
@@ -118,7 +119,7 @@ flowchart LR
 | Cache / throttling | Redis (optional; in-memory fallback) |
 | Frontend | React 18, Vite, Tailwind CSS, React Router, Recharts, Lucide, qrcode.react |
 | Testing | Django `TestCase`, Vitest, React Testing Library |
-| Delivery | Docker Compose, Render Blueprint, nginx, GitHub Actions |
+| Delivery | GitHub Pages, GitHub Actions, Docker Compose, Render Blueprint, nginx |
 
 ---
 
@@ -241,10 +242,10 @@ The timetable defaults to **Monday–Friday, eight periods per day**, and both a
 ## Testing
 
 ```bash
-# Backend — full suite (182 tests)
+# Backend — full suite (175 tests)
 python manage.py test apps
 
-# Frontend — unit/component tests (73 tests)
+# Frontend — unit/component tests (83 tests)
 cd frontend && npm test
 
 # Frontend production build + dependency audit
@@ -252,7 +253,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Backend coverage includes authentication, mobile login, TOTP enrollment/verification/recovery, token revocation, tenant isolation, audit-chain verification, academic and attendance workflows, OR-Tools scheduling, asynchronous job lifecycle, substitutions, exam planning, analytics/export, notices, every ERP module (assignments, fees, library, hostel, transport, placements) including cross-tenant write rejection and student row scoping, duplicate college-scoped record validation (`400` instead of an integrity error), and student self-service for assignment submissions and job applications. Frontend tests cover the API auth/refresh interceptors, two-step login with 2FA, the Security page, the notification bell, module CRUD flows, pagination, the error boundary, and the student self-service portal.
+Backend coverage includes authentication, mobile login, TOTP enrollment/verification/recovery, token revocation, tenant isolation, audit-chain verification, academic and attendance workflows, OR-Tools scheduling, asynchronous job lifecycle, substitutions, exam planning, analytics/export, notices, every ERP module (assignments, fees, library, hostel, transport, placements) including cross-tenant write rejection and student row scoping, duplicate college-scoped record validation (`400` instead of an integrity error), and student self-service for assignment submissions and job applications. Frontend tests cover the API auth/refresh interceptors, two-step login with 2FA, the Security page, Supabase client/auth/protected routes (including subpath redirect URLs), the notification bell, module CRUD flows, pagination, the error boundary, and the student self-service portal.
 
 CI runs on every push and pull request: critical lint, `check --deploy`, migration drift, the full backend suite with coverage, frontend tests, a production build, and `npm audit`.
 
@@ -286,6 +287,17 @@ Before opening public registration, rehearse the tenant migration on staging and
 | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` | Optional server-side LLM assistant; without a key it uses a keyless public fallback (`AI_KEYLESS_FALLBACK=0` disables) |
 | `TIMETABLE_ASYNC_EAGER` | Run timetable generation inline instead of dispatching to Celery (also used when `REDIS_URL` is unset) |
 | `TWO_FACTOR_RATE`, `TWO_FACTOR_VERIFY_RATE` | Rate limits for 2FA enrollment and login verification |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` | Public Supabase project URL and publishable key for the React SPA (`frontend/.env.local` / GitHub Actions variables) |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_JWKS_URL`, `SUPABASE_SECRET_KEY` | Optional backend Supabase settings (keep `SUPABASE_SECRET_KEY` server-side only; never expose in frontend env vars) |
+
+### Supabase integration & Auth
+
+Alongside the Django SimpleJWT campus workspace auth (`/login`), the frontend includes Supabase Auth and reusable protected routes (`frontend/src/services/supabase.js`, `frontend/src/context/SupabaseAuthContext.jsx`, `frontend/src/components/ProtectedRoute.jsx`):
+
+- **`/supabase-login`** — Email/password sign-in, sign-up with email confirmation, forgot-password emails, and recovery password updates.
+- **`/supabase`** — Protected account page guarded by `<ProtectedRoute require="supabase">`. Sessions are validated server-side with `supabase.auth.getUser()` (not `getSession()` alone), and role checks read strictly from `app_metadata.role` (never user-editable `user_metadata`).
+- **Supabase Postgres on Django** — Setting `DATABASE_URL` to a `*.supabase.co` or `*.pooler.supabase.com` connection string automatically enables `sslmode=require` (unless overridden via `DATABASE_SSL_REQUIRE` or `?sslmode=disable`). Using the transaction pooler (port `6543`) automatically sets `CONN_MAX_AGE=0`, `DISABLE_SERVER_SIDE_CURSORS=True`, and `prepare_threshold=None`.
+- **Redirect URLs** — Add your local and deployed `/supabase-login` and `/supabase-login?mode=recovery` URLs under **Authentication → URL Configuration** in the Supabase dashboard.
 
 ### Two-factor authentication
 
@@ -311,12 +323,12 @@ Additional protections: JWT refresh rotation with blacklisting, optional TOTP se
 
 ## Deployment
 
-- **Docker Compose** — PostgreSQL, Redis, Django, Celery worker, nginx/React.
-- **Render Blueprint** (`render.yaml`) — React static site, Django API, and PostgreSQL.
-- **Vercel** — builds and serves the React SPA at `campusmind-app.vercel.app`; set `VITE_API_HOST` to the API hostname. Known frontend origins are allowed by CORS by default.
-- **Vercel + Render split** — the deployed topology: React on Vercel, Django API and PostgreSQL on Render, with a Celery worker when Redis is available.
+- **GitHub Pages (live frontend)** — `.github/workflows/pages.yml` builds `frontend/` on pushes to `main` (or manual dispatch) with `VITE_BASE_PATH=/<repo>/`, copies `dist/index.html` to `dist/404.html` for SPA routing, and deploys to `https://subhranshu28-tech.github.io/Campus-Mind-AI/`. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (and optionally `VITE_API_URL`) as GitHub Actions **Variables**. `https://subhranshu28-tech.github.io` is allow-listed in Django CORS/CSRF settings by default.
+- **Render Blueprint** (`render.yaml`) — Django API, PostgreSQL, and optional React static site (includes `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` placeholders).
+- **Docker Compose** — PostgreSQL, Redis, Django, Celery worker, nginx/React (nginx CSP `connect-src` allows `https://*.supabase.co` and `wss://*.supabase.co`).
+- **Vercel (previous)** — `vercel.json` remains in the repo for optional Vercel builds.
 
-> The Render + Vercel split is **deployed and verified**: health, JWT auth, academic graph, timetable generation and export, analytics, ERP modules, and student self-service all passed a live smoke test. Keep `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `PUBLIC_FRONTEND_HOST` in sync with every frontend host. Free plans can sleep, expire, and lose ephemeral files; use paid/persistent services for real data.
+> Keep `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, `PUBLIC_FRONTEND_HOST`, and Supabase Auth **Redirect URLs** in sync with every frontend host. Free plans can sleep, expire, and lose ephemeral files; use paid/persistent services for real data.
 
 ---
 
@@ -324,6 +336,7 @@ Additional protections: JWT refresh rotation with blacklisting, optional TOTP se
 
 ```
 Campus-Mind-AI/
+├── .github/workflows/     # CI and GitHub Pages deployment
 ├── backend/
 │   ├── apps/
 │   │   ├── accounts/      # users, colleges, tenancy, auth, audit
@@ -352,7 +365,8 @@ Campus-Mind-AI/
 - ✅ Scheduling, academics, attendance, exams, leaves/substitutions, analytics, notices, assignments, fees, library, hostel, transport, placements.
 - ✅ Multi-college tenancy, audit hash chain, email notices, background timetable jobs.
 - ✅ Green CI with backend and frontend tests.
-- ✅ Live deployment verified on Render (API + PostgreSQL) and Vercel (frontend).
+- ✅ Live frontend deployed on **GitHub Pages** (`.github/workflows/pages.yml`) with API on Render.
+- ✅ **Supabase Auth** integration (`/supabase-login`, protected `/supabase` route, `getUser()` session validation, `app_metadata` role checks) and Supabase Postgres SSL/pooler compatibility.
 - ✅ Durable job queue (Celery/RQ) for multi-worker deployments, with inline fallback.
 - ✅ Fine-grained department-level object policies (HODs scoped to their own department).
 - ✅ Configurable period structures (per-college weekdays and periods).
