@@ -180,24 +180,23 @@ export default function RecordedLectures({ user, canManage = false }) {
   const canEditLecture = (lecture) =>
     canManage && (user?.role !== "faculty" || lecture.created_by_id === user?.id);
 
-  return <div className="content-enter">
-    <section className="resource-hero mb-6">
+  return <div>
+    <section className="resource-hero">
       <div className="resource-hero__copy">
-        <span className="resource-kicker"><Film size={13} /> RECORDED LECTURES</span>
-        <p className="mt-4 text-sm font-medium text-blue-700">{canManage ? "Faculty workspace" : "Student workspace"}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[32px]">Recorded lectures</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+        <span className="resource-kicker"><Film size={13} />Rec · Video lessons</span>
+        <p className="eyebrow mt-4">{canManage ? "Faculty workspace" : "Student workspace"}</p>
+        <h1 className="mt-1.5">Recorded lectures</h1>
+        <p className="lede mt-2.5">
           {canManage
             ? "Add YouTube-hosted lecture recordings for a class and section. Students watch them right here."
             : "Watch recorded lectures shared by your teachers for your class and section."}
         </p>
       </div>
-      <div className="resource-art resource-art--papers" aria-hidden="true">
-        <div className="resource-art__glow" />
-        <div className="resource-orbit resource-orbit--one" />
-        <div className="resource-orbit resource-orbit--two" />
+      <div className="resource-art" aria-hidden="true">
+        <div className="resource-sheet resource-sheet--back" />
+        <div className="resource-sheet resource-sheet--middle" />
         <div className="resource-sheet resource-sheet--front">
-          <div className="resource-sheet__icon"><PlayCircle size={22} /></div>
+          <div className="resource-sheet__icon"><PlayCircle size={20} /></div>
           <span className="resource-sheet__line resource-sheet__line--strong" />
           <span className="resource-sheet__line" />
           <span className="resource-sheet__line resource-sheet__line--short" />
@@ -206,16 +205,16 @@ export default function RecordedLectures({ user, canManage = false }) {
       </div>
     </section>
 
-    {error && <div role="alert" className="mb-5 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><span>{error}</span><button aria-label="Dismiss error" onClick={() => setError("")}><X size={16} /></button></div>}
+    {error && <div role="alert" className="alert alert-error mb-5 flex items-start justify-between gap-3"><span>{error}</span><button aria-label="Dismiss error" onClick={() => setError("")} className="text-[var(--danger)]"><X size={15} /></button></div>}
 
     <div className="mb-5 flex flex-wrap items-center gap-3">
       <div className="relative min-w-[220px] flex-1 sm:max-w-md">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <Search size={15} className="search-icon" />
         <input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           aria-label="Search recorded lectures"
-          className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-blue-300"
+          className="field search-input"
           placeholder="Search lectures by title or subject…"
         />
       </div>
@@ -223,7 +222,7 @@ export default function RecordedLectures({ user, canManage = false }) {
         aria-label="Filter lectures by subject"
         value={subjectFilter}
         onChange={(event) => setSubjectFilter(event.target.value)}
-        className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-600 outline-none focus:border-blue-300"
+        className="field field-auto field-sm"
       >
         <option value="">All subjects</option>
         {filterSubjects.map((subject) => (
@@ -231,27 +230,27 @@ export default function RecordedLectures({ user, canManage = false }) {
         ))}
       </select>
       {canManage && (
-        <button onClick={beginCreate} className="glass-button ml-auto inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-          <Plus size={16} /> Add lecture
+        <button onClick={beginCreate} className="btn btn-primary ml-auto">
+          <Plus size={15} />Add lecture
         </button>
       )}
     </div>
 
     {canManage && formOpen && (
       <form onSubmit={saveLecture} className="panel mb-6">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex items-start justify-between gap-4 border-b border-[var(--line-soft)] pb-4">
           <div>
-            <h2 className="text-base font-semibold">{editing ? "Edit recorded lecture" : "Add recorded lecture"}</h2>
-            <p className="mt-1 text-xs text-slate-500">Paste an unlisted YouTube link. The player is embedded for students; the link is never shown.</p>
+            <h2 className="section-title">{editing ? "Edit recorded lecture" : "Add recorded lecture"}</h2>
+            <p className="section-sub">Paste an unlisted YouTube link. The player is embedded for students; the link is never shown.</p>
           </div>
-          <button type="button" aria-label="Close form" onClick={closeForm} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={17} /></button>
+          <button type="button" aria-label="Close form" onClick={closeForm} className="btn-icon"><X size={17} /></button>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <label className="block text-sm font-medium text-slate-700 sm:col-span-2" htmlFor="lecture-title">
+        <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+          <label className="form-label sm:col-span-2" htmlFor="lecture-title">
             Title
             <input id="lecture-title" className="field mt-1.5" maxLength={200} required value={form.title} onChange={(event) => updateField("title", event.target.value)} placeholder="e.g. Linked lists — part 1" />
           </label>
-          <label className="block text-sm font-medium text-slate-700" htmlFor="lecture-class">
+          <label className="form-label" htmlFor="lecture-class">
             Class
             <select id="lecture-class" className="field mt-1.5" required value={form.semester} onChange={(event) => updateField("semester", event.target.value)}>
               <option value="">Select class</option>
@@ -262,7 +261,7 @@ export default function RecordedLectures({ user, canManage = false }) {
               ))}
             </select>
           </label>
-          <label className="block text-sm font-medium text-slate-700" htmlFor="lecture-subject">
+          <label className="form-label" htmlFor="lecture-subject">
             Subject
             <select id="lecture-subject" className="field mt-1.5" required disabled={!form.semester} value={form.subject} onChange={(event) => updateField("subject", event.target.value)}>
               <option value="">{form.semester ? "Select subject" : "Select a class first"}</option>
@@ -271,7 +270,7 @@ export default function RecordedLectures({ user, canManage = false }) {
               ))}
             </select>
           </label>
-          <label className="block text-sm font-medium text-slate-700" htmlFor="lecture-section">
+          <label className="form-label" htmlFor="lecture-section">
             Section
             <select id="lecture-section" className="field mt-1.5" required disabled={!form.semester} value={form.section} onChange={(event) => updateField("section", event.target.value)}>
               <option value="">{form.semester ? "Select section" : "Select a class first"}</option>
@@ -280,39 +279,39 @@ export default function RecordedLectures({ user, canManage = false }) {
               ))}
             </select>
           </label>
-          <label className="block text-sm font-medium text-slate-700 sm:col-span-2 xl:col-span-3" htmlFor="lecture-url">
-            YouTube video URL {editing && <span className="font-normal text-slate-400">(leave blank to keep the current video)</span>}
+          <label className="form-label sm:col-span-2 xl:col-span-3" htmlFor="lecture-url">
+            YouTube video URL {editing && <span className="font-normal text-[var(--ink-faint)]">(leave blank to keep the current video)</span>}
             <input id="lecture-url" type="url" className="field mt-1.5" required={!editing} value={form.youtube_url} onChange={(event) => updateField("youtube_url", event.target.value)} placeholder="Paste the unlisted YouTube link" />
           </label>
-          <label className="block text-sm font-medium text-slate-700 sm:col-span-2 xl:col-span-3" htmlFor="lecture-description">
-            Description <span className="font-normal text-slate-400">(optional)</span>
-            <textarea id="lecture-description" className="field mt-1.5 min-h-24 resize-y py-3" maxLength={4000} value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="What does this lecture cover?" />
+          <label className="form-label sm:col-span-2 xl:col-span-3" htmlFor="lecture-description">
+            Description <span className="font-normal text-[var(--ink-faint)]">(optional)</span>
+            <textarea id="lecture-description" className="field mt-1.5 min-h-24" maxLength={4000} value={form.description} onChange={(event) => updateField("description", event.target.value)} placeholder="What does this lecture cover?" />
           </label>
         </div>
-        {formError && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
-        <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={closeForm} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
-          <button disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">{saving ? "Saving…" : editing ? "Save changes" : "Add lecture"}</button>
+        {formError && <p role="alert" className="alert alert-error mt-4">{formError}</p>}
+        <div className="mt-5 flex justify-end gap-2 border-t border-[var(--line-soft)] pt-4">
+          <button type="button" onClick={closeForm} className="btn btn-secondary">Cancel</button>
+          <button disabled={saving} className="btn btn-primary">{saving ? "Saving…" : editing ? "Save changes" : "Add lecture"}</button>
         </div>
       </form>
     )}
 
     <section>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex items-end justify-between border-b border-[var(--line)] pb-3">
         <div>
-          <h2 className="text-base font-semibold">{canManage ? "All recorded lectures" : "Lectures for your class"}</h2>
-          <p className="mt-1 text-sm text-slate-500">{lectures.length} {lectures.length === 1 ? "lecture" : "lectures"}</p>
+          <h2 className="section-title">{canManage ? "All recorded lectures" : "Lectures for your class"}</h2>
+          <p className="section-sub">{lectures.length} {lectures.length === 1 ? "lecture" : "lectures"}</p>
         </div>
-        <BookOpen className="text-blue-600" size={19} />
+        <BookOpen className="text-[var(--ink-faint)]" size={19} strokeWidth={1.5} />
       </div>
 
       {loading ? (
-        <div className="panel py-12 text-center text-sm text-slate-500">Loading recorded lectures…</div>
+        <div className="panel py-12 text-center text-[13px] text-[var(--ink-muted)]">Loading recorded lectures…</div>
       ) : lectures.length ? (
         <div className="grid gap-5 lg:grid-cols-2">
           {lectures.map((lecture) => (
             <article key={lecture.id} className="panel overflow-hidden">
-              <div className="aspect-video w-full overflow-hidden rounded-xl bg-slate-900">
+              <div className="aspect-video w-full overflow-hidden rounded-[3px] border border-[var(--line)] bg-black">
                 <iframe
                   src={lecture.embed_url}
                   title={lecture.title}
@@ -324,10 +323,10 @@ export default function RecordedLectures({ user, canManage = false }) {
               </div>
               <div className="mt-4 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-xs font-semibold text-blue-700">{lecture.subject_code} · {lecture.subject_name}</span>
-                  <h3 className="mt-1 break-words text-base font-semibold text-slate-900">{lecture.title}</h3>
-                  {lecture.description && <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">{lecture.description}</p>}
-                  <p className="mt-2 text-xs text-slate-400">
+                  <span className="eyebrow">{lecture.subject_code} · {lecture.subject_name}</span>
+                  <h3 className="display mt-1.5 break-words text-lg font-semibold">{lecture.title}</h3>
+                  {lecture.description && <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-6 text-[var(--ink-soft)]">{lecture.description}</p>}
+                  <p className="mt-2.5 font-mono text-[10.5px] tracking-[0.02em] text-[var(--ink-faint)]">
                     {lecture.semester_label} · Section {lecture.section_name}
                     {lecture.created_by_name ? ` · ${lecture.created_by_name}` : ""}
                     {lecture.created_at ? ` · ${new Date(lecture.created_at).toLocaleDateString()}` : ""}
@@ -335,8 +334,8 @@ export default function RecordedLectures({ user, canManage = false }) {
                 </div>
                 {canEditLecture(lecture) && (
                   <div className="flex shrink-0 items-center gap-1">
-                    <button aria-label={`Edit ${lecture.title}`} title="Edit lecture" onClick={() => beginEdit(lecture)} className="rounded-lg p-2 text-slate-500 transition hover:bg-blue-50 hover:text-blue-700"><Pencil size={16} /></button>
-                    <button aria-label={`Delete ${lecture.title}`} title="Delete lecture" onClick={() => deleteLecture(lecture)} className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
+                    <button aria-label={`Edit ${lecture.title}`} title="Edit lecture" onClick={() => beginEdit(lecture)} className="btn-icon"><Pencil size={15} /></button>
+                    <button aria-label={`Delete ${lecture.title}`} title="Delete lecture" onClick={() => deleteLecture(lecture)} className="btn-icon btn-icon-danger"><Trash2 size={15} /></button>
                   </div>
                 )}
               </div>
@@ -344,11 +343,11 @@ export default function RecordedLectures({ user, canManage = false }) {
           ))}
         </div>
       ) : (
-        <div className="grid min-h-48 place-items-center rounded-xl border border-dashed border-slate-200 text-center">
+        <div className="empty-state rounded border border-dashed border-[var(--line)]">
           <div>
-            <PlayCircle className="mx-auto text-slate-300" size={28} />
-            <p className="mt-3 text-sm font-medium text-slate-600">No recorded lectures yet</p>
-            <p className="mt-1 text-xs text-slate-400">
+            <PlayCircle className="empty-icon" size={28} strokeWidth={1.5} />
+            <p className="empty-title">No recorded lectures yet</p>
+            <p className="empty-sub mx-auto">
               {canManage ? "Add a lecture recording and it will appear for students in that class and section." : "Your teachers’ recorded lectures for your class and section will appear here."}
             </p>
           </div>

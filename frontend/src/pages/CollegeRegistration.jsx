@@ -18,6 +18,84 @@ export default function CollegeRegistration() {
       setError(typeof detail === "string" ? detail : Object.entries(detail || {}).map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : value}`).join(" · ") || "Unable to register this college.");
     } finally { setBusy(false); }
   }
-  if (created) return <main className="app-shell grid min-h-screen place-items-center p-5"><section className="login-glass-card w-full max-w-lg p-8 text-center"><CheckCircle2 className="mx-auto mb-4 text-emerald-600" size={42}/><h1 className="text-2xl font-semibold">Workspace created</h1><p className="mt-3 text-sm text-slate-600">{created.college.name} is registered. Your college administrator username is <strong>{created.user.username}</strong>{created.user.mobile_number ? `, and you can sign in with ${created.user.mobile_number}` : ""}.</p><button onClick={() => navigate("/login")} className="glass-button mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white">Continue to sign in</button></section></main>;
-  return <main className="app-shell grid min-h-screen place-items-center px-5 py-10"><form onSubmit={submit} className="login-glass-card w-full max-w-xl p-7 sm:p-9"><Link to="/login" className="mb-6 inline-flex items-center gap-2 text-sm text-blue-700"><ArrowLeft size={16}/> Back to sign in</Link><div className="mb-7"><div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-blue-600 text-white"><Building2/></div><h1 className="text-3xl font-semibold text-slate-900">Register your college</h1><p className="mt-2 text-sm text-slate-500">Create an isolated CampusMind workspace for your institution.</p></div><div className="grid gap-4 sm:grid-cols-2">{[["college_name","College name","text"],["college_code","Unique college code","text"],["admin_name","Administrator full name","text"],["username","Administrator username","text"],["email","Administrator email","email"],["mobile_number","Mobile number (optional)","tel"],["password","Password (10+ characters)","password"]].map(([name,label,type])=><label key={name} className="text-sm font-medium text-slate-700">{label}<input required name={name} type={type} minLength={type === "password" ? 10 : undefined} value={form[name]} onChange={update} className="field mt-2" autoComplete={type === "password" ? "new-password" : "off"}/></label>)}</div>{error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}<button disabled={busy} className="glass-button mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white disabled:opacity-60">{busy ? "Creating workspace…" : "Create college workspace"}</button><p className="mt-4 text-xs leading-5 text-slate-400">Registration is rate-limited. College codes must be unique. Existing data is not shared with this new workspace.</p></form></main>;
+
+  if (created) {
+    return (
+      <main className="app-shell grid min-h-screen place-items-center px-5 py-10">
+        <section className="w-full max-w-lg">
+          <div className="panel !p-8 text-center">
+            <span className="icon-tile icon-tile--on mx-auto">
+              <CheckCircle2 size={21} strokeWidth={1.75} />
+            </span>
+            <p className="eyebrow mt-4 justify-center">Registration complete</p>
+            <h1 className="page-title mt-2.5">Workspace created</h1>
+            <p className="lede mx-auto mt-3">
+              {created.college.name} is registered. Your college administrator username is <strong>{created.user.username}</strong>
+              {created.user.mobile_number ? `, and you can sign in with ${created.user.mobile_number}` : ""}.
+            </p>
+            <button onClick={() => navigate("/login")} className="btn btn-primary btn-lg btn-block mt-7">
+              Continue to sign in
+            </button>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="app-shell grid min-h-screen place-items-center px-5 py-10">
+      <form onSubmit={submit} className="w-full max-w-xl">
+        <Link to="/login" className="link mb-6 inline-flex items-center gap-1.5 no-underline">
+          <ArrowLeft size={15} aria-hidden="true" /> Back to sign in
+        </Link>
+
+        <div className="mb-6">
+          <span className="page-head__rule" aria-hidden="true" />
+          <p className="eyebrow">
+            <Building2 size={13} aria-hidden="true" />
+            New institution
+          </p>
+          <h1 className="page-title mt-2.5">Register your college</h1>
+          <p className="lede">Create an isolated CampusMind workspace for your institution.</p>
+        </div>
+
+        <div className="panel !p-6 sm:!p-7">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              ["college_name", "College name", "text"],
+              ["college_code", "Unique college code", "text"],
+              ["admin_name", "Administrator full name", "text"],
+              ["username", "Administrator username", "text"],
+              ["email", "Administrator email", "email"],
+              ["mobile_number", "Mobile number (optional)", "tel"],
+              ["password", "Password (10+ characters)", "password"],
+            ].map(([name, label, type]) => (
+              <label key={name} className="form-label">
+                {label}
+                <input
+                  required
+                  name={name}
+                  type={type}
+                  minLength={type === "password" ? 10 : undefined}
+                  value={form[name]}
+                  onChange={update}
+                  className="field mt-1.5"
+                  autoComplete={type === "password" ? "new-password" : "off"}
+                />
+              </label>
+            ))}
+          </div>
+
+          {error && <p role="alert" className="alert alert-error mt-4">{error}</p>}
+
+          <button disabled={busy} className="btn btn-primary btn-lg btn-block mt-6">
+            {busy ? "Creating workspace…" : "Create college workspace"}
+          </button>
+          <p className="mt-4 text-center text-[12px] leading-5 text-[var(--ink-faint)]">
+            Registration is rate-limited. College codes must be unique. Existing data is not shared with this new workspace.
+          </p>
+        </div>
+      </form>
+    </main>
+  );
 }

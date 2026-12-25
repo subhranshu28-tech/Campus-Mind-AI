@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bot, Send, Sparkles } from "lucide-react";
+import { Bot, Loader2, Send, Sparkles } from "lucide-react";
 import api from "../services/api";
 
 const SYSTEM_PROMPT =
@@ -61,5 +61,74 @@ export default function AIAssistant() {
       setError(err.response?.data?.detail || "The assistant could not respond. Please try again.");
     } finally { setBusy(false); }
   }
-  return <main className="mx-auto flex min-h-screen max-w-4xl flex-col bg-slate-50 px-4 py-8"><header className="mb-6 flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-white"><Bot /></span><div><p className="text-lg font-semibold text-slate-900">CampusMind AI</p><p className="text-xs text-slate-500">Academic and campus assistant</p></div></header><section aria-live="polite" className="flex-1 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">{messages.map((item, index) => <div key={index} className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-6 ${item.role === "user" ? "ml-auto bg-blue-600 text-white" : "bg-slate-100 text-slate-800"}`}>{item.content}</div>)}{busy && <p className="text-sm text-slate-500">Thinking…</p>}{error && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{error}</p>}</section><form onSubmit={send} className="mt-4 flex gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"><label className="sr-only" htmlFor="ai-message">Message CampusMind AI</label><input id="ai-message" className="min-w-0 flex-1 border-0 px-3 text-sm outline-none focus:ring-0" placeholder="Ask about academic planning…" value={input} onChange={e=>setInput(e.target.value)} maxLength={4000} /><button aria-label="Send message" disabled={busy || !input.trim()} className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-white disabled:opacity-50"><Send size={17}/></button></form><p className="mt-3 flex items-center justify-center gap-1 text-center text-xs text-slate-400"><Sparkles size={12}/> AI responses may be inaccurate. Verify important academic or administrative decisions.</p></main>;
+
+  return (
+    <main className="chat-shell">
+      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 py-7 sm:px-6 sm:py-9">
+        <header className="mb-5 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] pb-5">
+          <div className="flex items-center gap-3.5">
+            <span className="icon-tile icon-tile--on" aria-hidden="true">
+              <Bot size={19} strokeWidth={1.75} />
+            </span>
+            <div>
+              <p className="eyebrow">
+                <Sparkles size={12} aria-hidden="true" />
+                Academic &amp; campus assistant
+              </p>
+              <h1 className="page-title mt-1.5">CampusMind AI</h1>
+              <p className="lede mt-1">Ask about academic planning, campus workflows or study topics.</p>
+            </div>
+          </div>
+          <span className="badge">
+            <Sparkles size={12} aria-hidden="true" />
+            Not connected to records
+          </span>
+        </header>
+
+        <section aria-live="polite" className="chat-thread flex-1 space-y-3">
+          {messages.map((item, index) => (
+            <div
+              key={index}
+              className={`chat-bubble ${item.role === "user" ? "chat-bubble--user" : "chat-bubble--assistant"}`}
+            >
+              {item.content}
+            </div>
+          ))}
+          {busy && (
+            <p className="meta flex items-center gap-2 pt-1">
+              <Loader2 className="animate-spin" size={13} aria-hidden="true" />
+              Thinking…
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="alert alert-warning">{error}</p>
+          )}
+        </section>
+
+        <form onSubmit={send} className="composer">
+          <label className="sr-only" htmlFor="ai-message">Message CampusMind AI</label>
+          <input
+            id="ai-message"
+            className="min-w-0 flex-1 border-0 bg-transparent px-2.5 text-[14px] outline-none focus:ring-0"
+            placeholder="Ask about academic planning…"
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            maxLength={4000}
+          />
+          <button
+            aria-label="Send message"
+            disabled={busy || !input.trim()}
+            className="btn btn-primary shrink-0 !px-3.5"
+          >
+            <Send size={16} />
+          </button>
+        </form>
+
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-faint)]">
+          <Sparkles size={12} aria-hidden="true" />
+          AI responses may be inaccurate. Verify important academic or administrative decisions.
+        </p>
+      </div>
+    </main>
+  );
 }

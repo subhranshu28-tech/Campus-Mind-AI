@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, GraduationCap, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useSupabaseAuth } from "../context/SupabaseAuthContext";
 
@@ -111,72 +111,62 @@ export default function SupabaseLogin() {
   };
 
   return (
-    <main className="app-shell grid min-h-screen lg:grid-cols-[1fr_0.85fr]">
-      <section className="relative hidden overflow-hidden bg-[linear-gradient(145deg,#101b31,#1c2a4d_58%,#232c53)] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div aria-hidden="true" className="login-orb login-orb--one" />
-        <div aria-hidden="true" className="login-orb login-orb--two" />
-        <div className="relative flex items-center gap-3 content-enter">
-          <span className="sidebar-brand-mark grid h-11 w-11 place-items-center rounded-xl">
-            <GraduationCap size={24} />
-          </span>
-          <span className="font-semibold tracking-tight">
-            CampusMind AI
-            <span className="block text-xs font-normal tracking-[.2em] text-slate-400">
-              SUPABASE AUTH
-            </span>
+    <main className="auth-shell">
+      <section className="auth-brand-pane">
+        <div className="relative z-[1] flex items-center gap-3">
+          <span className="brand-mark" aria-hidden="true">C</span>
+          <span>
+            <span className="brand-wordmark">CampusMind</span>
+            <span className="brand-sub">Supabase auth</span>
           </span>
         </div>
-        <div className="relative max-w-lg content-enter">
-          <p className="mb-4 text-sm font-medium uppercase tracking-[.18em] text-emerald-300">
-            Protected sessions
-          </p>
-          <h1 className="text-5xl font-semibold leading-tight tracking-tight">
-            Verified access powered by Supabase.
-          </h1>
-          <p className="mt-6 max-w-md text-lg leading-8 text-slate-300">
-            Sign in, verify your session server-side, and access protected routes seamlessly.
-          </p>
+
+        <div className="auth-quote">
+          <p className="eyebrow">Protected sessions</p>
+          <h1>Verified access, <em>quietly handled.</em></h1>
+          <p>Sign in, confirm your session server-side, and move straight to the workspace.</p>
         </div>
-        <p className="relative text-sm text-slate-400">
-          Sessions are verified with Supabase Auth on every protected load
-        </p>
+
+        <div className="auth-pane-foot">
+          <span>Sessions are verified with Supabase Auth on every protected load</span>
+          <ShieldCheck size={16} aria-hidden="true" />
+        </div>
       </section>
 
-      <section className="flex items-center justify-center px-5 py-10 sm:px-8">
-        <form className="login-glass-card content-enter w-full max-w-[430px] p-6 sm:p-9" onSubmit={submit}>
-          <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white">
-              <GraduationCap size={22} />
+      <section className="auth-form-pane">
+        <form className="auth-card" onSubmit={submit}>
+          <div className="mb-9 flex items-center gap-3 lg:hidden">
+            <span className="brand-mark" aria-hidden="true">C</span>
+            <span>
+              <span className="block font-semibold leading-tight">CampusMind</span>
+              <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--ink-muted)]">Supabase auth</span>
             </span>
-            <span className="font-semibold">CampusMind AI</span>
           </div>
 
           <div className="mb-6">
-            <div className="glass-badge mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-emerald-700">
-              <ShieldCheck size={14} />
-              Supabase Authentication
-            </div>
-            <h2 className="text-3xl font-semibold tracking-tight text-slate-900">
-              {titles[mode]}
-            </h2>
-            <p className="mt-2 text-sm text-slate-500">{subtitles[mode]}</p>
+            <p className="eyebrow mb-4">
+              <ShieldCheck size={13} aria-hidden="true" />
+              Supabase authentication
+            </p>
+            <h2 className="page-title">{titles[mode]}</h2>
+            <p className="lede">{subtitles[mode]}</p>
           </div>
 
           {!configured && (
-            <p role="alert" className="mb-4 rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-800">
+            <p role="alert" className="alert alert-warning mb-4">
               Supabase is not configured. Set <code>VITE_SUPABASE_URL</code> and{" "}
               <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in <code>frontend/.env.local</code>.
             </p>
           )}
 
           {mode !== "forgot" && mode !== "recovery" && (
-            <div role="tablist" aria-label="Authentication mode" className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-sm font-medium">
+            <div role="tablist" aria-label="Authentication mode" className="mb-6 grid grid-cols-2 border-b border-[var(--line)]">
               <button
                 type="button"
                 role="tab"
                 aria-selected={mode === "signin"}
                 onClick={() => switchMode("signin")}
-                className={`rounded-lg py-2 transition ${mode === "signin" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                className={`-mb-px border-b-2 py-2.5 text-center text-[13px] transition ${mode === "signin" ? "border-[var(--accent)] font-semibold text-[var(--ink)]" : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
               >
                 Sign in
               </button>
@@ -185,7 +175,7 @@ export default function SupabaseLogin() {
                 role="tab"
                 aria-selected={mode === "signup"}
                 onClick={() => switchMode("signup")}
-                className={`rounded-lg py-2 transition ${mode === "signup" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                className={`-mb-px border-b-2 py-2.5 text-center text-[13px] transition ${mode === "signup" ? "border-[var(--accent)] font-semibold text-[var(--ink)]" : "border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
               >
                 Sign up
               </button>
@@ -194,16 +184,14 @@ export default function SupabaseLogin() {
 
           {mode !== "recovery" && (
             <>
-              <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="supabase-email">
-                Email
-              </label>
+              <label className="form-label mb-2" htmlFor="supabase-email">Email</label>
               <input
                 id="supabase-email"
                 type="email"
                 autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(event) => setEmail(event.target.value)}
                 className="field mb-4"
                 placeholder="you@example.com"
               />
@@ -212,7 +200,7 @@ export default function SupabaseLogin() {
 
           {mode !== "forgot" && (
             <>
-              <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="supabase-password">
+              <label className="form-label mb-2" htmlFor="supabase-password">
                 {mode === "recovery" ? "New password" : "Password"}
               </label>
               <input
@@ -222,7 +210,7 @@ export default function SupabaseLogin() {
                 minLength={mode === "signin" ? undefined : 8}
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(event) => setPassword(event.target.value)}
                 className="field mb-4"
                 placeholder={mode === "signin" ? "Enter your password" : "At least 8 characters"}
               />
@@ -231,9 +219,7 @@ export default function SupabaseLogin() {
 
           {(mode === "signup" || mode === "recovery") && (
             <>
-              <label className="mb-2 block text-sm font-medium text-slate-700" htmlFor="supabase-confirm-password">
-                Confirm password
-              </label>
+              <label className="form-label mb-2" htmlFor="supabase-confirm-password">Confirm password</label>
               <input
                 id="supabase-confirm-password"
                 type="password"
@@ -241,7 +227,7 @@ export default function SupabaseLogin() {
                 minLength={8}
                 required
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(event) => setConfirmPassword(event.target.value)}
                 className="field mb-4"
                 placeholder="Repeat your password"
               />
@@ -249,32 +235,21 @@ export default function SupabaseLogin() {
           )}
 
           {mode === "signin" && (
-            <div className="mb-4 text-right">
+            <div className="mb-5 text-right">
               <button
                 type="button"
                 onClick={() => switchMode("forgot")}
-                className="text-sm font-medium text-blue-600 hover:underline"
+                className="text-[13px] font-medium text-[var(--accent)] hover:underline"
               >
                 Forgot password?
               </button>
             </div>
           )}
 
-          {error && (
-            <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">
-              {error}
-            </p>
-          )}
-          {message && (
-            <p role="status" className="mb-4 rounded-lg bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
-              {message}
-            </p>
-          )}
+          {error && <p role="alert" className="alert alert-error mb-4">{error}</p>}
+          {message && <p role="status" className="alert alert-success mb-4">{message}</p>}
 
-          <button
-            disabled={busy || !configured}
-            className="glass-button flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <button disabled={busy || !configured} className="btn btn-primary btn-lg btn-block">
             {busy
               ? "Please wait…"
               : mode === "signin"
@@ -284,25 +259,23 @@ export default function SupabaseLogin() {
                   : mode === "forgot"
                     ? "Send reset link"
                     : "Update password"}
-            {!busy && <ArrowRight size={16} />}
+            {!busy && <ArrowRight size={15} aria-hidden="true" />}
           </button>
 
           {(mode === "forgot" || mode === "recovery") && (
             <button
               type="button"
               onClick={() => switchMode("signin")}
-              className="mt-4 flex w-full items-center justify-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-700"
+              className="mt-4 flex w-full items-center justify-center gap-2 text-[13px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
-              <ArrowLeft size={15} />
+              <ArrowLeft size={15} aria-hidden="true" />
               Back to sign in
             </button>
           )}
 
-          <p className="mt-6 text-center text-sm text-slate-500">
+          <p className="mt-6 border-t border-[var(--line-soft)] pt-5 text-center text-[13px] text-[var(--ink-muted)]">
             Campus ERP account?{" "}
-            <Link to="/login" className="font-semibold text-blue-600 hover:underline">
-              Sign in here
-            </Link>
+            <Link to="/login" className="link">Sign in here</Link>
           </p>
         </form>
       </section>

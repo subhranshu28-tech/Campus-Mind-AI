@@ -31,7 +31,49 @@ export default function PasswordReset() {
     } finally { setBusy(false); }
   }
 
-  return <main className="grid min-h-screen place-items-center bg-slate-50 px-5 py-10"><form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-xl"><p className="text-xs font-semibold uppercase tracking-widest text-blue-600">CampusMind AI</p><h1 className="mt-3 text-2xl font-semibold text-slate-900">{title}</h1><p className="mt-2 text-sm text-slate-500">{validLink ? "Use at least 10 characters for your new password." : "Enter your account email to receive password reset instructions."}</p>
-    {!validLink ? <label className="mt-6 block text-sm font-medium">Email<input className="field mt-2" type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} /></label> : <><label className="mt-6 block text-sm font-medium">New password<input className="field mt-2" type="password" minLength={10} required autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} /></label><label className="mt-4 block text-sm font-medium">Confirm password<input className="field mt-2" type="password" minLength={10} required autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} /></label></>}
-    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}{message && <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">{message}</p>}<button disabled={busy} className="mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Please wait…" : validLink ? "Update password" : "Send reset instructions"}</button><Link className="mt-5 block text-center text-sm text-blue-600 hover:underline" to="/login">Back to sign in</Link></form></main>;
+  return (
+    <main className="app-shell grid min-h-screen place-items-center px-5 py-10">
+      <form onSubmit={submit} className="w-full max-w-md">
+        <div className="mb-6">
+          <span className="page-head__rule" aria-hidden="true" />
+          <p className="eyebrow">CampusMind AI · Account recovery</p>
+          <h1 className="page-title mt-2.5">{title}</h1>
+          <p className="lede">
+            {validLink
+              ? "Use at least 10 characters for your new password."
+              : "Enter your account email to receive password reset instructions."}
+          </p>
+        </div>
+
+        <div className="panel !p-6">
+          {!validLink ? (
+            <label className="form-label">
+              Email
+              <input className="field mt-1.5" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </label>
+          ) : (
+            <>
+              <label className="form-label">
+                New password
+                <input className="field mt-1.5" type="password" minLength={10} required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              </label>
+              <label className="form-label mt-4">
+                Confirm password
+                <input className="field mt-1.5" type="password" minLength={10} required autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+              </label>
+            </>
+          )}
+
+          {error && <p role="alert" className="alert alert-error mt-4">{error}</p>}
+          {message && <p role="status" className="alert alert-success mt-4">{message}</p>}
+
+          <button disabled={busy} className="btn btn-primary btn-lg btn-block mt-6">
+            {busy ? "Please wait…" : validLink ? "Update password" : "Send reset instructions"}
+          </button>
+        </div>
+
+        <Link className="link mt-5 block text-center text-[13px]" to="/login">Back to sign in</Link>
+      </form>
+    </main>
+  );
 }

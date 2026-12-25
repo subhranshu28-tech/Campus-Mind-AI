@@ -498,59 +498,190 @@ export default function ModuleManager({ moduleKey, canManage }) {
     }
   }
 
-  return (
-    <section className="content-enter">
-      {missingModule && <div role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">This section (<strong>{moduleKey}</strong>) is not configured in the UI. Please refresh or contact your administrator.</div>}
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-sm font-medium text-blue-700">Campus records</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">{module.title || moduleKey}</h1><p className="mt-1 text-sm text-slate-500">{module.description || ""}</p></div>
-        {canManage && <button onClick={beginCreate} className="glass-button inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"><Plus size={16} />Add {(module.title || moduleKey).replace(/s$/, "")}</button>}
-      </div>
+  const singular = (module.title || moduleKey).replace(/s$/, "");
 
-      {error && <div role="alert" className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><span>{error}</span><button aria-label="Dismiss error" onClick={() => setError("")}><X size={16} /></button></div>}
+  return (
+    <section>
+      {missingModule && <div role="alert" className="alert alert-warning mb-4">This section (<strong>{moduleKey}</strong>) is not configured in the UI. Please refresh or contact your administrator.</div>}
+
+      <header className="page-head">
+        <div>
+          <span className="page-head__rule" aria-hidden="true" />
+          <p className="eyebrow">Campus records</p>
+          <h1 className="page-title mt-2">{module.title || moduleKey}</h1>
+          <p className="lede">{module.description || ""}</p>
+        </div>
+        {canManage && (
+          <button onClick={beginCreate} className="btn btn-primary">
+            <Plus size={15} />Add {singular}
+          </button>
+        )}
+      </header>
+
+      {error && (
+        <div role="alert" className="alert alert-error mb-4 flex items-start justify-between gap-3">
+          <span>{error}</span>
+          <button aria-label="Dismiss error" onClick={() => setError("")} className="text-[var(--danger)]"><X size={15} /></button>
+        </div>
+      )}
 
       {formOpen && (
         <form onSubmit={submit} className="panel mb-5">
-          <div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">{editing ? `Edit ${(module.title || moduleKey).replace(/s$/, "")}` : `Add ${(module.title || moduleKey).replace(/s$/, "")}`}</h2><p className="mt-1 text-xs text-slate-500">Fields marked required must be completed.</p></div><button type="button" aria-label="Close form" onClick={() => { setEditing(null); setForm({}); setFormOpen(false); }} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><X size={17} /></button></div>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mb-5 flex items-start justify-between gap-4 border-b border-[var(--line-soft)] pb-4">
+            <div>
+              <h2 className="section-title">{editing ? `Edit ${singular}` : `Add ${singular}`}</h2>
+              <p className="section-sub">Fields marked required must be completed.</p>
+            </div>
+            <button type="button" aria-label="Close form" onClick={() => { setEditing(null); setForm({}); setFormOpen(false); }} className="btn-icon"><X size={17} /></button>
+          </div>
+          <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
             {module.fields.map((field) => {
               const value = getValue(form, field.name);
               const inputId = `${moduleKey}-${field.name.replaceAll(".", "-")}`;
               const required = field.required && !(editing && field.editOptional);
               const disabled = Boolean(editing && field.name.startsWith("user.") && ["user.username", "user.email"].includes(field.name));
-              if (field.type === "checkbox") return <label key={field.name} htmlFor={inputId} className="flex items-center gap-2 self-end pb-3 text-sm text-slate-700"><input id={inputId} type="checkbox" checked={Boolean(value)} onChange={(event) => updateField(field, event.target.checked)} className="h-4 w-4 rounded border-slate-300 text-blue-600" />{field.label}</label>;
+              if (field.type === "checkbox") {
+                return (
+                  <label key={field.name} htmlFor={inputId} className="flex items-center gap-2 self-end pb-2.5 text-[13px] text-[var(--ink-soft)]">
+                    <input id={inputId} type="checkbox" checked={Boolean(value)} onChange={(event) => updateField(field, event.target.checked)} className="checkbox" />
+                    {field.label}
+                  </label>
+                );
+              }
               if (field.type === "select" && field.options) {
-                return <label key={field.name} htmlFor={inputId} className="block text-sm font-medium text-slate-700">{field.label}<select id={inputId} required={required} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} className="field mt-1.5"><option value="">Select…</option>{field.options.map(([optionValue, label]) => <option key={optionValue} value={optionValue}>{label}</option>)}</select></label>;
+                return (
+                  <label key={field.name} htmlFor={inputId} className="form-label">
+                    {field.label}
+                    <select id={inputId} required={required} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} className="field mt-1.5">
+                      <option value="">Select…</option>
+                      {field.options.map(([optionValue, label]) => <option key={optionValue} value={optionValue}>{label}</option>)}
+                    </select>
+                  </label>
+                );
               }
               if (field.type === "select") {
                 const options = related[field.endpoint] || [];
-                return <label key={field.name} htmlFor={inputId} className="block text-sm font-medium text-slate-700">{field.label}<select id={inputId} required={required} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} className="field mt-1.5" disabled={options.length === 0}><option value="">{field.optional ? "None" : "Select…"}</option>{options.map((option) => <option key={option.id} value={field.optionValue ? getValue(option, field.optionValue) : option.id}>{option[field.optionLabel] || option.name || option.code || option.id}{field.endpoint === "sections" ? ` · ${option.name}` : ""}{field.endpoint === "semesters" ? ` · Semester ${option.number}` : ""}</option>)}</select></label>;
+                return (
+                  <label key={field.name} htmlFor={inputId} className="form-label">
+                    {field.label}
+                    <select id={inputId} required={required} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} className="field mt-1.5" disabled={options.length === 0}>
+                      <option value="">{field.optional ? "None" : "Select…"}</option>
+                      {options.map((option) => (
+                        <option key={option.id} value={field.optionValue ? getValue(option, field.optionValue) : option.id}>
+                          {option[field.optionLabel] || option.name || option.code || option.id}
+                          {field.endpoint === "sections" ? ` · ${option.name}` : ""}
+                          {field.endpoint === "semesters" ? ` · Semester ${option.number}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
               }
-              if (field.type === "textarea") return <label key={field.name} htmlFor={inputId} className="block text-sm font-medium text-slate-700 lg:col-span-2">{field.label}<textarea id={inputId} required={required} disabled={disabled} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} placeholder={field.placeholder || ""} className="field mt-1.5 min-h-24 disabled:bg-slate-50 disabled:text-slate-400" /></label>;
-              if (field.type === "datetime") return <label key={field.name} htmlFor={inputId} className="block text-sm font-medium text-slate-700">{field.label}<input id={inputId} type="datetime-local" required={required} disabled={disabled} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} className="field mt-1.5 disabled:bg-slate-50 disabled:text-slate-400" /></label>;
-              return <label key={field.name} htmlFor={inputId} className="block text-sm font-medium text-slate-700">{field.label}<input id={inputId} type={field.type || "text"} required={required} min={field.min} max={field.max} step={field.type === "number" ? "1" : undefined} disabled={disabled} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} placeholder={field.placeholder || ""} className="field mt-1.5 disabled:bg-slate-50 disabled:text-slate-400" /></label>;
+              if (field.type === "textarea") {
+                return (
+                  <label key={field.name} htmlFor={inputId} className="form-label lg:col-span-2">
+                    {field.label}
+                    <textarea id={inputId} required={required} disabled={disabled} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} placeholder={field.placeholder || ""} className="field mt-1.5 min-h-24" />
+                  </label>
+                );
+              }
+              if (field.type === "datetime") {
+                return (
+                  <label key={field.name} htmlFor={inputId} className="form-label">
+                    {field.label}
+                    <input id={inputId} type="datetime-local" required={required} disabled={disabled} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} className="field mt-1.5" />
+                  </label>
+                );
+              }
+              return (
+                <label key={field.name} htmlFor={inputId} className="form-label">
+                  {field.label}
+                  <input id={inputId} type={field.type || "text"} required={required} min={field.min} max={field.max} step={field.type === "number" ? "1" : undefined} disabled={disabled} value={value ?? ""} onChange={(event) => updateField(field, event.target.value)} placeholder={field.placeholder || ""} className="field mt-1.5" />
+                </label>
+              );
             })}
           </div>
-          {formError && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</p>}
-          <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => { setEditing(null); setForm({}); setFormOpen(false); }} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</button><button disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">{saving ? "Saving…" : "Save record"}</button></div>
+          {formError && <p role="alert" className="alert alert-error mt-4">{formError}</p>}
+          <div className="mt-5 flex justify-end gap-2 border-t border-[var(--line-soft)] pt-4">
+            <button type="button" onClick={() => { setEditing(null); setForm({}); setFormOpen(false); }} className="btn btn-secondary">Cancel</button>
+            <button disabled={saving} className="btn btn-primary">{saving ? "Saving…" : "Save record"}</button>
+          </div>
         </form>
       )}
 
-      <div className="panel !p-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
-          <div className="relative min-w-[220px] flex-1 sm:max-w-sm"><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none focus:border-blue-300 focus:bg-white" placeholder={`Search ${(module.title || moduleKey).toLowerCase()}…`} /></div>
-          <div className="flex flex-wrap items-center gap-2">{(module.filters || []).map((filter) => <select key={filter.name} aria-label={`Filter by ${filter.label}`} value={filters[filter.name] || ""} onChange={(event) => { setFilters((current) => ({ ...current, [filter.name]: event.target.value })); setPage(1); }} className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-600 outline-none focus:border-blue-300"><option value="">All {(filter.label || "").toLowerCase()}</option>{filter.options ? filter.options.map(([value, label]) => <option key={value} value={value}>{label}</option>) : (related[filter.endpoint] || []).map((option) => <option key={option.id} value={option.id}>{option[filter.optionLabel] || option.name}</option>)}</select>)}<button onClick={() => setOrdering((value) => value ? "" : `-${module.orderingField}`)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"><ArrowDownUp size={14} />{ordering ? "Descending" : "Sort"}</button></div>
+      <div className="panel panel-flush">
+        <div className="table-toolbar">
+          <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
+            <Search size={15} className="search-icon" />
+            <input
+              value={search}
+              onChange={(event) => { setSearch(event.target.value); setPage(1); }}
+              aria-label={`Search ${(module.title || moduleKey).toLowerCase()}`}
+              className="field search-input"
+              placeholder={`Search ${(module.title || moduleKey).toLowerCase()}…`}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {(module.filters || []).map((filter) => (
+              <select
+                key={filter.name}
+                aria-label={`Filter by ${filter.label}`}
+                value={filters[filter.name] || ""}
+                onChange={(event) => { setFilters((current) => ({ ...current, [filter.name]: event.target.value })); setPage(1); }}
+                className="field field-auto field-sm"
+              >
+                <option value="">All {(filter.label || "").toLowerCase()}</option>
+                {filter.options
+                  ? filter.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)
+                  : (related[filter.endpoint] || []).map((option) => <option key={option.id} value={option.id}>{option[filter.optionLabel] || option.name}</option>)}
+              </select>
+            ))}
+            <button onClick={() => setOrdering((value) => value ? "" : `-${module.orderingField}`)} className="btn btn-secondary btn-sm">
+              <ArrowDownUp size={13} />{ordering ? "Descending" : "Sort"}
+            </button>
+          </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500"><tr>{module.columns.map(([, label]) => <th key={label} className="px-4 py-3">{label}</th>)}{canManage && <th className="px-4 py-3 text-right">Actions</th>}</tr></thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? <tr><td colSpan={module.columns.length + Number(canManage)} className="px-4 py-12 text-center text-sm text-slate-500">Loading records…</td></tr>
-                : rows.length === 0 ? <tr><td colSpan={module.columns.length + Number(canManage)} className="px-4 py-12 text-center"><p className="font-medium text-slate-600">No records found</p><p className="mt-1 text-xs text-slate-400">{search ? "Try another search." : "Create the first record to get started."}</p></td></tr>
-                  : rows.map((row) => <tr key={row.id} className="table-row">{module.columns.map(([path]) => <td key={path} className="max-w-64 truncate px-4 py-3.5 text-slate-700">{displayValue(getValue(row, path), path)}</td>)}{canManage && <td className="px-4 py-3 text-right"><div className="inline-flex gap-1"><button aria-label={`Edit ${module.title} record`} onClick={() => beginEdit(row)} className="rounded-md p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-700"><Pencil size={15} /></button><button aria-label={`Delete ${module.title} record`} onClick={() => remove(row)} className="rounded-md p-2 text-slate-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={15} /></button></div></td>}</tr>)}
+        <div className="table-wrap">
+          <table className="data-table min-w-[680px]">
+            <thead>
+              <tr>
+                {module.columns.map(([, label]) => <th key={label}>{label}</th>)}
+                {canManage && <th className="text-right">Actions</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={module.columns.length + Number(canManage)} className="!py-12 !text-center text-[var(--ink-muted)]">Loading records…</td></tr>
+              ) : rows.length === 0 ? (
+                <tr>
+                  <td colSpan={module.columns.length + Number(canManage)} className="!py-12 !text-center">
+                    <p className="empty-title mt-0">No records found</p>
+                    <p className="empty-sub mx-auto">{search ? "Try another search." : "Create the first record to get started."}</p>
+                  </td>
+                </tr>
+              ) : rows.map((row) => (
+                <tr key={row.id}>
+                  {module.columns.map(([path]) => <td key={path} className="max-w-64 truncate">{displayValue(getValue(row, path), path)}</td>)}
+                  {canManage && (
+                    <td className="text-right">
+                      <div className="inline-flex gap-1">
+                        <button aria-label={`Edit ${module.title} record`} title="Edit record" onClick={() => beginEdit(row)} className="btn-icon"><Pencil size={15} /></button>
+                        <button aria-label={`Delete ${module.title} record`} title="Delete record" onClick={() => remove(row)} className="btn-icon btn-icon-danger"><Trash2 size={15} /></button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500"><span>Page {page} of {pageCount}</span><div className="flex gap-2"><button disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)} className="rounded-md border border-slate-200 px-3 py-1.5 disabled:opacity-40">Previous</button><button disabled={page >= pageCount || loading} onClick={() => setPage((value) => value + 1)} className="rounded-md border border-slate-200 px-3 py-1.5 disabled:opacity-40">Next</button></div></div>
+        <div className="table-footer">
+          <span>Page {page} of {pageCount}</span>
+          <div className="flex gap-2">
+            <button disabled={page <= 1 || loading} onClick={() => setPage((value) => value - 1)} className="btn btn-secondary btn-sm">Previous</button>
+            <button disabled={page >= pageCount || loading} onClick={() => setPage((value) => value + 1)} className="btn btn-secondary btn-sm">Next</button>
+          </div>
+        </div>
       </div>
     </section>
   );

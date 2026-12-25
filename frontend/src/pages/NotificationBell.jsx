@@ -21,23 +21,37 @@ export default function NotificationBell() {
 
   return (
     <div className="relative">
-      <button aria-label="Notifications" onClick={() => { setOpen(!open); if (!open) load(); }} className="relative rounded-xl p-2 text-slate-500 transition hover:bg-slate-100/70">
-        <Bell size={18} />
-        {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-blue-600 px-1 text-[10px] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}
+      <button
+        aria-label="Notifications"
+        onClick={() => { setOpen(!open); if (!open) load(); }}
+        className="topbar-icon-btn relative"
+      >
+        <Bell size={17} />
+        {unread > 0 && (
+          <span className="pill-count absolute -right-1 -top-1 !h-4 !min-w-4 !px-1 !text-[9px]">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
       </button>
       {open && (
-        <div className="absolute right-0 z-40 mt-2 w-80 max-w-[88vw] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-          <div className="flex items-center justify-between px-2 py-1.5">
-            <p className="text-sm font-semibold text-slate-800">Notifications</p>
-            <button onClick={markAll} className="inline-flex items-center gap-1 text-xs font-medium text-blue-700"><CheckCheck size={13} />Mark all read</button>
+        <div className="popover absolute right-0 z-50 mt-2 w-80 max-w-[88vw] !p-0">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--line-soft)] px-3.5 py-2.5">
+            <p className="eyebrow eyebrow--muted !text-[10px]">Notifications</p>
+            <button onClick={markAll} className="link inline-flex items-center gap-1 !text-[11.5px] !font-medium no-underline hover:underline">
+              <CheckCheck size={13} aria-hidden="true" />Mark all read
+            </button>
           </div>
-          <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
-            {items.length === 0 && <p className="px-2 py-6 text-center text-xs text-slate-500">You're all caught up.</p>}
+          <div className="max-h-80 divide-y divide-[var(--line-soft)] overflow-y-auto">
+            {items.length === 0 && (
+              <p className="px-3 py-7 text-center text-[12px] text-[var(--ink-muted)]">You're all caught up.</p>
+            )}
             {items.map((item) => (
-              <article key={item.id} className={`px-2 py-2.5 ${item.is_read ? "opacity-60" : ""}`}>
-                <p className="text-sm font-medium text-slate-800">{item.title}</p>
-                <p className="mt-0.5 text-xs leading-5 text-slate-600">{item.message}</p>
-                <p className="mt-1 text-[10px] text-slate-400">{new Date(item.created_at).toLocaleString()}</p>
+              <article key={item.id} className={`px-3.5 py-3 ${item.is_read ? "opacity-55" : ""}`}>
+                <p className="text-[13px] font-medium text-[var(--ink)]">{item.title}</p>
+                <p className="mt-0.5 text-[12px] leading-5 text-[var(--ink-soft)]">{item.message}</p>
+                <p className="mt-1.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-[var(--ink-faint)]">
+                  {new Date(item.created_at).toLocaleString()}
+                </p>
               </article>
             ))}
           </div>

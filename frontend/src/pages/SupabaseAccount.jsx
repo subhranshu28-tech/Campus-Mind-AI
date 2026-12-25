@@ -36,76 +36,56 @@ export default function SupabaseAccount() {
     }
   }
 
-  return (
-    <main className="grid min-h-screen place-items-center bg-slate-50 px-5 py-10">
-      <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-          <ShieldCheck size={14} />
-          Protected Supabase Route
-        </div>
-        <h1 className="text-2xl font-semibold text-slate-900">Supabase Account</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          This page is guarded by <code>ProtectedRoute</code> and verified via{" "}
-          <code>supabase.auth.getUser()</code>.
-        </p>
+  const rows = [
+    { label: "Email", value: user?.email || "—", mono: false },
+    { label: "User ID", value: user?.id || "—", mono: true },
+    { label: "App role", value: role || "authenticated", mono: false },
+    { label: "Email confirmed", value: user?.email_confirmed_at ? "Yes" : "Pending", mono: false },
+  ];
 
-        <dl className="mt-6 space-y-3 rounded-xl bg-slate-50 p-4 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-slate-500">Email</dt>
-            <dd className="font-medium text-slate-900 break-all">{user?.email || "—"}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-slate-500">User ID</dt>
-            <dd className="font-mono text-xs text-slate-700 break-all">{user?.id || "—"}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-slate-500">App role</dt>
-            <dd className="font-medium text-slate-900">{role || "authenticated"}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-slate-500">Email confirmed</dt>
-            <dd className="font-medium text-slate-900">
-              {user?.email_confirmed_at ? "Yes" : "Pending"}
-            </dd>
-          </div>
+  return (
+    <main className="app-shell grid min-h-screen place-items-center px-5 py-10">
+      <section className="w-full max-w-lg">
+        <div className="mb-7">
+          <span className="page-head__rule" aria-hidden="true" />
+          <p className="eyebrow">
+            <ShieldCheck size={13} aria-hidden="true" />
+            Protected Supabase Route
+          </p>
+          <h1 className="page-title mt-2.5">Supabase Account</h1>
+          <p className="lede">
+            This page is guarded by <code className="mono text-[var(--ink-soft)]">ProtectedRoute</code> and verified via{" "}
+            <code className="mono text-[var(--ink-soft)]">supabase.auth.getUser()</code>.
+          </p>
+        </div>
+
+        <dl className="panel panel-flush divide-y divide-[var(--line-soft)]">
+          {rows.map((row) => (
+            <div key={row.label} className="flex items-start justify-between gap-4 px-5 py-3.5">
+              <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">{row.label}</dt>
+              <dd className={`break-all text-right text-[13px] font-medium text-[var(--ink)] ${row.mono ? "font-mono text-[11.5px] font-normal" : ""}`}>
+                {row.value}
+              </dd>
+            </div>
+          ))}
         </dl>
 
-        {status && (
-          <p role="status" className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-            {status}
-          </p>
-        )}
-        {error && (
-          <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
+        {status && <p role="status" className="alert alert-success mt-4">{status}</p>}
+        {error && <p role="alert" className="alert alert-error mt-4">{error}</p>}
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleVerify}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
-          >
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <button type="button" disabled={busy} onClick={handleVerify} className="btn btn-secondary">
             <RefreshCw size={15} />
             Verify session
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
-          >
+          <button type="button" disabled={busy} onClick={handleSignOut} className="btn btn-primary">
             <LogOut size={15} />
             Sign out
           </button>
         </div>
 
-        <p className="mt-6 text-sm text-slate-500">
-          <Link to="/login" className="font-medium text-blue-600 hover:underline">
-            Go to Campus ERP login
-          </Link>
+        <p className="mt-6 border-t border-[var(--line-soft)] pt-5 text-[13px] text-[var(--ink-muted)]">
+          <Link to="/login" className="link">Go to Campus ERP login</Link>
         </p>
       </section>
     </main>

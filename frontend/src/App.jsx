@@ -23,9 +23,9 @@ function AppRoutes() {
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/supabase-login" element={<SupabaseLogin />} />
       <Route path="/supabase" element={<ProtectedRoute require="supabase" loadingMessage="Verifying your Supabase session…"><SupabaseAccount /></ProtectedRoute>} />
-      <Route path="/security" element={<ProtectedRoute><Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-slate-500">Loading security settings…</div>}><Security /></Suspense></ProtectedRoute>} />
-      <Route path="/ai" element={<ProtectedRoute><Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-slate-500">Loading the campus assistant…</div>}><AIAssistant /></Suspense></ProtectedRoute>} />
-      <Route path="/" element={<ProtectedRoute><Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-slate-500">Loading your campus workspace…</div>}><Dashboard /></Suspense></ProtectedRoute>} />
+      <Route path="/security" element={<ProtectedRoute><Suspense fallback={<div className="grid min-h-screen place-items-center bg-[var(--paper)] px-6 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Loading security settings…</div>}><Security /></Suspense></ProtectedRoute>} />
+      <Route path="/ai" element={<ProtectedRoute><Suspense fallback={<div className="grid min-h-screen place-items-center bg-[var(--paper)] px-6 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Loading the campus assistant…</div>}><AIAssistant /></Suspense></ProtectedRoute>} />
+      <Route path="/" element={<ProtectedRoute><Suspense fallback={<div className="grid min-h-screen place-items-center bg-[var(--paper)] px-6 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">Loading your campus workspace…</div>}><Dashboard /></Suspense></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
